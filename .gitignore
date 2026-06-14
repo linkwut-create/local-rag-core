@@ -1,0 +1,47 @@
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Version-control metadata
+.git/
+
+# Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Databases & local storage
+storage/*.sqlite
+storage/zvec/
+data/raw/
+data/exports/
+exports/
+data/packs/*
+data/private_kb/*
+!data/packs/.gitkeep
+!data/private_kb/.gitkeep
+
+# Package build artifacts
+src/*.egg-info/
+build/
+dist/
+
+# Environmental variables
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Dynamic Manifests
+manifest_*.json
+
+# Local LLM output / scratch
+.local_llm_out/

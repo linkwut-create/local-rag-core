@@ -1,0 +1,251 @@
+# local-rag-core
+
+Headless local knowledge library and RAG substrate. It is designed to act as a secure, local, structure-preserving data layer for coding assistants (like Claude Code, Codex, and OpenCode), browsers, translators, and agentic workflows.
+
+---
+
+## 1. Core Principles
+
+1. **Headless & UI-less**: This is not a chat application. It manages file ingestion, document chunking, indexing, hybrid retrieval, reranking, and source attribution.
+2. **Strict logical separation**:
+   - `private_kb`: User's long-term private notes and documentation.
+   - `packs`: Modular, shareable documentation packages that can be registered, enabled, or disabled.
+   - `private_project`: Local source code repositories with filters protecting sensitive data.
+3. **Always Attributed**: All retrieved chunks specify their `source_type`, `pack_id`/`project_id`, chunk ID, file path, section context, and normalized relevance scores.
+4. **Read-Only MCP Server**: The MCP tool interface is strictly read-only (`kb.search`, `kb.get_chunk`, `kb.list_packs`, `kb.health`). Data modifications must occur via the CLI or HTTP API.
+
+---
+
+## 2. Technology Stack
+
+- **Python**: `>=3.10`
+- **SQLite / FTS5**: Relational registries, metadata index, and BM25 full-text search.
+- **Zvec**: Embedded in-process vector database for semantic indexing.
+- **FastMCP**: Declarative Model Context Protocol server.
+- **FastAPI & Uvicorn**: High-performance HTTP microservice.
+- **Typer**: Type-safe CLI builder.
+
+---
+
+## 3. Installation
+
+To install the core engine (includes CLI, SQLite FTS5 search, and mock fallbacks):
+```bash
+pip install -e .
+```
+
+To install development dependencies (testing and linting):
+```bash
+pip install -e ".[dev]"
+```
+
+The development extra includes API and MCP test dependencies, but does not
+install embedding models, rerankers, or Zvec.
+
+To install optional feature integrations:
+```bash
+# MCP Server support
+pip install -e ".[mcp]"
+
+# HTTP FastAPI Server support
+pip install -e ".[api]"
+
+# Local neural sentence embeddings (sentence-transformers) support
+pip install -e ".[embedding]"
+
+# Local cross-encoder reranking (FlagEmbedding) support
+pip install -e ".[rerank]"
+```
+
+---
+
+## 4. Interfaces & Usage
+
+### 4.1 CLI Interface (`rag` and `rag-project`)
+
+#### System Health Check
+```bash
+rag health
+```
+
+#### Pack Registry Management
+```bash
+# List all registered packs and code projects
+rag pack list
+
+# Enable or disable specific packs
+rag pack enable fastapi_docs
+rag pack disable python_docs
+
+# Build, export, and import packs
+rag pack build my_pack /path/to/docs --name "My Documentation Pack" --domain "tech"
+rag pack export my_pack --output /path/to/my_pack.tar.gz
+rag pack import /path/to/my_pack.tar.gz
+```
+
+#### General Document Ingestion
+```bash
+rag ingest <file-or-dir> --pack <id> --source-type <private|pack>
+```
+
+#### Code Project Ingestion (Standalone or Subcommand)
+Code ingestion supports common extensions (`.py`, `.js`, `.ts`, `.go`, `.rs`, etc.) and respects exclusions (`.git`, `node_modules`, `.env`).
+
+```bash
+# Using subcommand
+rag project ingest /path/to/my-code --project my-app-id
+
+# Using standalone tool
+rag-project /path/to/my-code --project my-app-id
+```
+
+#### Search
+```bash
+rag search "how to handle background tasks" --limit 5 --mode hybrid --rerank bge
+```
+*Note: If no pack scope is specified, the retrieval engine automatically routes the query to relevant packs based on metadata match (using keyword and semantic similarity) to optimize relevance and performance.*
+
+#### Retrieve Chunk Details
+```bash
+rag chunk get <chunk_id>
+```
+
+---
+
+### 4.2 HTTP API Interface
+
+Configure a write token and the filesystem roots that HTTP write operations may
+access. On Windows, separate multiple roots with `;`; on Unix, use `:`.
+
+```powershell
+$env:LOCAL_RAG_API_TOKEN = "replace-with-a-long-random-token"
+$env:LOCAL_RAG_ALLOWED_ROOTS = "C:\Users\Zero\Documents;D:\Knowledge"
+```
+
+Run the FastAPI microservice:
+```bash
+uvicorn local_rag_core.interfaces.api:app --host 127.0.0.1 --port 8000
+```
+
+All mutating endpoints require the token in the
+`X-Local-RAG-Token` request header. Path-based write endpoints reject paths
+outside `LOCAL_RAG_ALLOWED_ROOTS`. Read-only health, pack listing, search, and
+chunk retrieval endpoints do not require the token.
+
+#### Endpoints Summary
+- `GET /health`: Returns database health check and chunk count metadata.
+- `GET /packs`: Returns registered documentation packages and projects list.
+- `POST /packs/{pack_id}/enable`: Enables a registered pack.
+- `POST /packs/{pack_id}/disable`: Disables a registered pack.
+- `GET /chunks/{chunk_id}`: Retrieves full text content and metadata of a specific chunk.
+- `POST /project/ingest`: Ingests a local project repository.
+  - Body: `{"path": "/absolute/path", "project": "project_id"}`
+- `POST /packs/build`: Compiles a documentation source directory into a self-contained pack.
+  - Body: `{"pack_id": "my_pack_id", "source_dir": "/path/to/docs", "name": "My Pack", "domain": "tech", "description": "desc"}`
+- `POST /packs/export`: Bundles an installed pack directory into a tarball archive.
+  - Body: `{"pack_id": "my_pack_id", "output_path": "/path/to/my_pack_id.tar.gz"}`
+- `POST /packs/import`: Decompresses and registers a pack archive into the local library.
+  - Body: `{"archive_path": "/path/to/my_pack_id.tar.gz"}`
+- `POST /search`: Queries the RAG substrate using keyword, semantic, or hybrid configurations.
+  - Body:
+    ```json
+    {
+      "query": "FastAPI background workers",
+      "limit": 8,
+      "mode": "hybrid",
+      "scope_private": true,
+      "scope_packs": ["fastapi_docs"],
+      "rerank": "bge"
+    }
+    ```
+
+---
+
+### 4.3 MCP Tool Interface
+
+The MCP server connects `local-rag-core` directly to LLM clients (like Claude Desktop or Claude Code) using stdio.
+
+Run the MCP server directly:
+```bash
+python -m local_rag_core.interfaces.mcp_server
+```
+
+#### Registered MCP Tools
+1. `kb.health`: Checks database health and indexes (No arguments).
+2. `kb.list_packs`: Lists registered packages/projects (No arguments).
+3. `kb.get_chunk`: Fetches the full contents of a single chunk (Args: `chunk_id`).
+4. `kb.search`: Performs semantic, keyword, or hybrid query search.
+   - Args: `query` (str), `limit` (int), `mode` (str), `no_private` (bool), `scope_packs` (List[str]), `rerank` (str).
+
+#### Claude Desktop Configuration
+Add this to your `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "local-rag-core": {
+      "command": "python",
+      "args": [
+        "-m",
+        "local_rag_core.interfaces.mcp_server"
+      ]
+    }
+  }
+}
+```
+
+---
+
+## 5. Security & Exclusions
+
+In order to prevent indexing credentials or build outputs, the scanner ignores files matching patterns defined in `should_ignore()`:
+- Directories: `.git`, `.venv`, `venv`, `node_modules`, `build`, `dist`, `__pycache__`
+- Files: `.env`, `.pem`, `.key`, `registry.sqlite`, `.log`
+
+Pack IDs are restricted to ASCII letters, digits, dots, underscores, and
+hyphens. Pack archives reject absolute paths, traversal entries, links, special
+files, excessive member counts, and excessive extracted sizes.
+
+---
+
+## 6. Mock / Fallback Modes
+
+To support light-weight local development and testing, `local-rag-core` provides built-in fallback modes if machine learning dependencies or databases are missing:
+1. **Mock Embedding**: If `sentence-transformers` is not installed, the engine falls back to a deterministic word-overlap hash-based mock embedding generator. This is useful for unit tests but does not represent true semantic retrieval capabilities.
+2. **Simple Flat Vector Store**: If the official `zvec` binary extension is not installed, the engine uses `SimpleFlatVectorStore`, a pure-python in-process cosine similarity engine storing vectors in JSON files.
+3. **Mock Reranking**: If `FlagEmbedding` is not installed, the reranker falls back to a simple query-document word-overlap heuristic.
+4. **Verification**: Always run `rag health` to inspect which backends are active (`mock` vs. `real`). Production deployment requires installing the corresponding extras (`embedding`, `rerank`, `vector`).
+
+Embedding model loading is offline by default. Even when
+`sentence-transformers` is installed, only locally cached model files are used.
+Set `ALLOW_MODEL_DOWNLOAD=true` only when a model download has been explicitly
+approved.
+
+---
+
+## 7. Verification & Testing Commands
+
+To run basic checks, test suites, and inspect RAG health:
+
+```bash
+# 1. Install development tools and run test suite
+pip install -e ".[dev]"
+pytest
+ruff check .
+
+# 2. Run system health check and verify status
+rag health
+
+# 3. Test pack building and list packages
+rag pack list
+rag pack build my_docs_pack ./docs --name "Documentation Pack"
+rag pack list
+
+# 4. Ingest and query
+rag ingest README.md --pack readme_pack --source-type pack
+rag search "automatic query routing" --limit 3 --mode keyword
+rag search "local knowledge library for code assistants" --limit 3 --mode hybrid
+
+# 5. Verify MCP Tool interface (if mcp extra installed)
+python -m local_rag_core.interfaces.mcp_server
+```
