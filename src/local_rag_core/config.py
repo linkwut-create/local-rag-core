@@ -44,3 +44,12 @@ ALLOW_MODEL_DOWNLOAD: bool = os.getenv(
     "ALLOW_MODEL_DOWNLOAD",
     "false",
 ).lower() in {"1", "true", "yes"}
+
+# Embedding backend override: "auto", "mock", or "bge-m3"
+# "auto" selects bge-m3 if sentence-transformers is installed, else mock.
+LOCAL_RAG_EMBEDDING_BACKEND: str = os.getenv(
+    "LOCAL_RAG_EMBEDDING_BACKEND", "auto",
+).lower()
+
+# Custom model cache directory (defaults to HuggingFace default if unset)
+LOCAL_RAG_MODEL_CACHE: str | None = os.getenv("LOCAL_RAG_MODEL_CACHE") or None

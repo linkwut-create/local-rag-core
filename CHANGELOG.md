@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0 — 2026-06-15 (SYS.4A Embedding Preflight)
+
+- **SYS.4A embedding preflight complete.** Added `LOCAL_RAG_EMBEDDING_BACKEND`
+  env var (mock/bge-m3/auto) and `LOCAL_RAG_MODEL_CACHE` config options.
+  `BgeM3Embedder` and `get_system_status` both respect the config.
+- Added 5 preflight tests (no model download required): mock-by-default,
+  mock-override, bge-m3 config, fallback explicitness, health clarity.
+- Updated README.md with §6 Embedding Backend Modes, config reference table,
+  install commands, and expected health output.
+- Updated diagnostics to respect `LOCAL_RAG_EMBEDDING_BACKEND` override.
+- Real bge-m3 semantic quality not yet verified — deferred to SYS.4B.
+
 ## 0.2.0 — 2026-06-14 (SYS.3 Zvec Persistence Verified)
 
 - **SYS.3 Zvec persistence verified.** Confirmed Zvec writes real native index

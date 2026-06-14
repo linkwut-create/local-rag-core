@@ -48,11 +48,17 @@ def get_system_status(db_path: Path = DB_PATH) -> dict:
         status["fts5"] = "MISSING"
 
     # 3. Embedding Backend
-    try:
-        import sentence_transformers  # noqa: F401
-        status["embedding_backend"] = "bge-m3"
-    except ImportError:
+    from local_rag_core.config import LOCAL_RAG_EMBEDDING_BACKEND
+    if LOCAL_RAG_EMBEDDING_BACKEND == "mock":
         status["embedding_backend"] = "mock"
+    elif LOCAL_RAG_EMBEDDING_BACKEND == "bge-m3":
+        status["embedding_backend"] = "bge-m3"
+    else:  # "auto"
+        try:
+            import sentence_transformers  # noqa: F401
+            status["embedding_backend"] = "bge-m3"
+        except ImportError:
+            status["embedding_backend"] = "mock"
 
     # 4. Vector Backend
     try:

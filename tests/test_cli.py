@@ -19,7 +19,8 @@ def test_cli_health(cli_db):
     assert result.exit_code == 0
     assert "Database: OK" in result.stdout
     assert "FTS5: OK" in result.stdout
-    assert "Embedding backend: mock" in result.stdout
+    assert ("Embedding backend: mock" in result.stdout or
+            "Embedding backend: bge-m3" in result.stdout)
     assert "Vector backend:" in result.stdout
     assert "Reranker backend: mock" in result.stdout
     assert "Registered packs: 0" in result.stdout

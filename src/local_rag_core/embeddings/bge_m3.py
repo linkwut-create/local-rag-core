@@ -14,12 +14,18 @@ class BgeM3Embedder(Embedder):
         force_mock: bool = False,
         allow_download: bool = False,
     ):
+        from local_rag_core.config import LOCAL_RAG_EMBEDDING_BACKEND
+
         self.model_name = model_name
         self.device = device
-        self.force_mock = force_mock
         self.allow_download = allow_download
         self.model = None
-        
+
+        # Env-var override: LOCAL_RAG_EMBEDDING_BACKEND=mock forces mock
+        if LOCAL_RAG_EMBEDDING_BACKEND == "mock":
+            force_mock = True
+        self.force_mock = force_mock
+
         if not force_mock:
             try:
                 from sentence_transformers import SentenceTransformer

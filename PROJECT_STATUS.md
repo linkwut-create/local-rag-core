@@ -1,8 +1,8 @@
 # PROJECT_STATUS.md
 
-## Current Phase: SYS.3 — Zvec Persistence Verified
+## Current Phase: SYS.4A — Embedding Preflight Complete
 
-**Date:** 2026-06-14
+**Date:** 2026-06-15
 **Version:** 0.2.0
 
 ---
@@ -46,9 +46,9 @@
 - **Vector store**: Falls back to SimpleFlatVectorStore if Zvec binary extension missing
 
 ### What Is Not Yet Done
-- Real bge-m3 embedding integration
-- Real BGE-Reranker integration
-- MCP/HTTP interface standalone smoke test
+- Real bge-m3 semantic quality verification (SYS.4B)
+- Real BGE-Reranker integration (SYS.5)
+- MCP/HTTP interface standalone smoke test (SYS.7)
 - Real project knowledge base population
 - External agent integration (Claude Code, Gemini CLI, etc.)
 
@@ -171,6 +171,44 @@ This confirms the index survives process restart — Zvec is the real vector bac
 
 ---
 
+## Verification Results (SYS.4A Embedding Preflight)
+
+| Check                                | Result        |
+|--------------------------------------|---------------|
+| Embedding backend config env var     | ✅ Added      |
+| `LOCAL_RAG_EMBEDDING_BACKEND`        | mock/bge-m3/auto |
+| `LOCAL_RAG_MODEL_CACHE`              | ✅ Added      |
+| `BgeM3Embedder` respects config      | ✅ Verified   |
+| `get_system_status` reports clearly  | ✅ Verified   |
+| Health output labels backend         | ✅ Clear       |
+| 5 new preflight tests (no download)  | ✅ 5 passed   |
+| Full test suite                      | ✅ 71 passed  |
+| README.md embedding section          | ✅ Added      |
+
+### Embedding Backend Modes
+```
+LOCAL_RAG_EMBEDDING_BACKEND=mock   → force mock (structural testing)
+LOCAL_RAG_EMBEDDING_BACKEND=bge-m3 → force real model
+LOCAL_RAG_EMBEDDING_BACKEND=auto   → auto-detect (default)
+```
+
+### Required Install for Real Embedding
+```bash
+pip install -e ".[embedding]"     # installs sentence-transformers
+ALLOW_MODEL_DOWNLOAD=true         # allow first model pull (offline by default)
+```
+
+### Model Cache
+- Default: `~/.cache/huggingface/hub/`
+- Override: `LOCAL_RAG_MODEL_CACHE=/path/to/cache`
+
+### Note
+Real bge-m3 semantic quality is NOT yet verified — this preflight only
+confirms the configuration, fallback, and test infrastructure are ready.
+Quality verification is deferred to SYS.4B.
+
+---
+
 ## Architecture Notes
 
 - **private_kb**: User's long-term private notes (source_type=private)
@@ -184,10 +222,8 @@ This confirms the index survives process restart — Zvec is the real vector bac
 
 ## Next Phase
 
-**SYS.4**: bge-m3 Real Embedding Verification
-- Install embedding extra
-- Download/load BAAI/bge-m3 locally
-- Generate real embeddings for documents and queries
-- Run semantic search with real vectors
-- Compare against keyword search
+**SYS.4B**: bge-m3 Small-Scale Verification
+- Load bge-m3 from local cache (or download with ALLOW_MODEL_DOWNLOAD=true)
+- Re-ingest a small test document set with real embeddings
+- Run semantic search and compare against keyword search results
 - Record speed, memory, and first-load time

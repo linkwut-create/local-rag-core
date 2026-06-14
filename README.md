@@ -208,13 +208,73 @@ files, excessive member counts, and excessive extracted sizes.
 
 ---
 
-## 6. Mock / Fallback Modes
+## 6. Embedding Backend Modes
 
-To support light-weight local development and testing, `local-rag-core` provides built-in fallback modes if machine learning dependencies or databases are missing:
-1. **Mock Embedding**: If `sentence-transformers` is not installed, the engine falls back to a deterministic word-overlap hash-based mock embedding generator. This is useful for unit tests but does not represent true semantic retrieval capabilities.
-2. **Simple Flat Vector Store**: If the official `zvec` binary extension is not installed, the engine uses `SimpleFlatVectorStore`, a pure-python in-process cosine similarity engine storing vectors in JSON files.
-3. **Mock Reranking**: If `FlagEmbedding` is not installed, the reranker falls back to a simple query-document word-overlap heuristic.
-4. **Verification**: Always run `rag health` to inspect which backends are active (`mock` vs. `real`). Production deployment requires installing the corresponding extras (`embedding`, `rerank`, `vector`).
+`local-rag-core` supports two embedding backends, controlled by the
+`LOCAL_RAG_EMBEDDING_BACKEND` environment variable.
+
+### mock (default when `sentence-transformers` is not installed)
+
+A deterministic word-overlap hash-based embedding generator. Each word is
+hashed to a pseudo-random unit vector; the document vector is the L2-normalized
+sum of its word vectors.
+
+- **Purpose:** structural testing, CI, and lightweight development.
+- **Does NOT provide** true semantic retrieval.
+- **Forced by:** `LOCAL_RAG_EMBEDDING_BACKEND=mock`
+
+### bge-m3 (requires `sentence-transformers`)
+
+Uses the BAAI/bge-m3 model loaded via `sentence-transformers`. This is the
+real semantic embedding backend.
+
+- **Install:** `pip install -e ".[embedding]"`
+- **Model:** `BAAI/bge-m3` (overridable via `EMBEDDING_MODEL`)
+- **Cache:** HuggingFace default cache (`~/.cache/huggingface/hub/`) or
+  `LOCAL_RAG_MODEL_CACHE` if set.
+- **Offline by default:** set `ALLOW_MODEL_DOWNLOAD=true` to allow downloading
+  the model on first use.
+- **Forced by:** `LOCAL_RAG_EMBEDDING_BACKEND=bge-m3`
+
+### auto (default)
+
+When `LOCAL_RAG_EMBEDDING_BACKEND` is unset or set to `auto`, the system
+selects `bge-m3` if `sentence-transformers` is importable, otherwise falls
+back to `mock`.
+
+### Configuration Reference
+
+| Env Var | Values | Default | Effect |
+|---|---|---|---|
+| `LOCAL_RAG_EMBEDDING_BACKEND` | `auto`, `mock`, `bge-m3` | `auto` | Selects embedding backend |
+| `LOCAL_RAG_MODEL_CACHE` | any path | (HF default) | Custom model cache directory |
+| `EMBEDDING_MODEL` | HF model name | `BAAI/bge-m3` | Which model to load |
+| `ALLOW_MODEL_DOWNLOAD` | `true`, `false`, `1`, `0` | `false` | Allow first-time model download |
+| `DEVICE` | `cpu`, `cuda` | `cpu` | Torch device |
+
+### Health Output
+
+```bash
+$ rag health
+Embedding backend: mock       # sentence-transformers not installed, or forced
+Embedding backend: bge-m3     # sentence-transformers available and model loaded
+```
+
+## 7. Mock / Fallback Modes
+
+To support light-weight local development and testing, `local-rag-core`
+provides built-in fallback modes if machine learning dependencies or
+databases are missing:
+
+1. **Mock Embedding**: See §6 above for full details.
+2. **Simple Flat Vector Store**: If the `zvec` binary extension is not
+   installed, the engine uses `SimpleFlatVectorStore`, a pure-Python
+   in-process cosine similarity engine storing vectors in JSON files.
+3. **Mock Reranking**: If `FlagEmbedding` is not installed, the reranker
+   falls back to a simple query-document word-overlap heuristic.
+4. **Verification**: Always run `rag health` to inspect which backends are
+   active (`mock` vs. real). Production deployment requires installing the
+   corresponding extras (`embedding`, `rerank`, `vector`).
 
 Embedding model loading is offline by default. Even when
 `sentence-transformers` is installed, only locally cached model files are used.
@@ -223,7 +283,7 @@ approved.
 
 ---
 
-## 7. Verification & Testing Commands
+## 8. Verification & Testing Commands
 
 To run basic checks, test suites, and inspect RAG health:
 
