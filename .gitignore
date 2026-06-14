@@ -45,3 +45,9 @@ manifest_*.json
 
 # Local LLM output / scratch
 .local_llm_out/
+
+# Temporary test artifacts
+tmp_sys2_docs/
+
+# MCP audit logs
+.mcp_audit/

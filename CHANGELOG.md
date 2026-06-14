@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 — 2026-06-14 (SYS.2 CLI Closed-Loop Verified)
+
+- **SYS.2 CLI closed-loop validation passed.** Full pack lifecycle verified
+  with 5-document test pack: ingest, keyword/hybrid search, chunk get,
+  disable (exclusion confirmed), enable (restoration confirmed).
+- All search results carry chunk_id, source_type, pack_id, and score.
+- Q&A retrieval check: architecture, MCP read-only rationale, and pack
+  lifecycle questions all hit correct source documents.
+- Added `tmp_sys2_docs/` to `.gitignore`.
+- Updated PROJECT_STATUS.md with SYS.2 verification results.
+
 ## 0.2.0 — 2026-06-14 (SYS.1 Baseline)
 
 - **System baseline frozen.** All checks passing, capability boundaries
