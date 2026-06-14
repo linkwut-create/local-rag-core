@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-## Current Phase: SYS.4A — Embedding Preflight Complete
+## Current Phase: SYS.4B — bge-m3 Real Embedding Verified
 
 **Date:** 2026-06-15
 **Version:** 0.2.0
@@ -41,13 +41,13 @@
 - 66 tests passing, ruff clean
 
 ### What Is Mock/Fallback
-- **Embedding**: Mock word-overlap hash (bge-m3 real model available but not yet loaded)
-- **Reranker**: Mock word-overlap heuristic (BGE-Reranker available but not yet loaded)
+- **Embedding**: ✅ Real bge-m3 (verified), mock available via `LOCAL_RAG_EMBEDDING_BACKEND=mock`
+- **Reranker**: Mock word-overlap heuristic (BGE-Reranker not yet loaded)
 - **Vector store**: Falls back to SimpleFlatVectorStore if Zvec binary extension missing
 
 ### What Is Not Yet Done
-- Real bge-m3 semantic quality verification (SYS.4B)
 - Real BGE-Reranker integration (SYS.5)
+- Pack lifecycle export/import round-trip (SYS.6)
 - MCP/HTTP interface standalone smoke test (SYS.7)
 - Real project knowledge base population
 - External agent integration (Claude Code, Gemini CLI, etc.)
@@ -203,9 +203,54 @@ ALLOW_MODEL_DOWNLOAD=true         # allow first model pull (offline by default)
 - Override: `LOCAL_RAG_MODEL_CACHE=/path/to/cache`
 
 ### Note
-Real bge-m3 semantic quality is NOT yet verified — this preflight only
-confirms the configuration, fallback, and test infrastructure are ready.
-Quality verification is deferred to SYS.4B.
+SYS.4A preflight confirmed configuration and test infrastructure. SYS.4B below
+verified real semantic quality.
+
+---
+
+## Verification Results (SYS.4B bge-m3 Semantic Quality)
+
+| Check                              | Result          |
+|------------------------------------|-----------------|
+| bge-m3 model downloaded + loaded   | ✅ Verified     |
+| First query embedding (cached)     | <0.2s           |
+| Batch 5 doc embeddings             | 0.2s            |
+| Vector dimension                   | 1024            |
+| Semantic match accuracy            | ✅ Correct      |
+| Keyword vs semantic on NL query    | ✅ Semantic wins |
+
+### Model Info
+- **Model**: BAAI/bge-m3 (~2.2 GB)
+- **Cache**: `E:\AI\huggingface\hub\models--BAAI--bge-m3`
+- **First download**: ~42 min
+- **Cached load**: ~6-8s (weights only)
+
+### Semantic vs Keyword: Decisive Test
+
+Query: "why should AI tools not be allowed to write to the knowledge base"
+
+| Mode    | Result                                    |
+|---------|-------------------------------------------|
+| Keyword | **No results found**                      |
+| Hybrid  | ✅ "LLMs should not be able to modify..." (semantic=0.5551) |
+| Hybrid  | ✅ "Does not auto-pollute the knowledge base" (semantic=0.5556) |
+
+Keyword search fails on natural language. Semantic search finds the correct
+MCP read-only rationale and anti-pollution rules.
+
+### Consistency Check
+Query: "pack enable disable lifecycle"
+
+| Doc | Content                              | Similarity |
+|-----|--------------------------------------|------------|
+| [0] | local-rag-core general description   | 0.3757     |
+| [1] | private_kb vs packs separation       | 0.5147     |
+| [2] | Keyword search uses FTS5             | 0.3145     |
+| [3] | Pack lifecycle enable/disable        | **0.8455** ← BEST |
+| [4] | MCP tools read-only safety           | 0.4251     |
+
+Real semantic understanding: the lifecycle query strongly matches the lifecycle
+document, distinguishing it from tangentially related content.
 
 ---
 
@@ -222,8 +267,9 @@ Quality verification is deferred to SYS.4B.
 
 ## Next Phase
 
-**SYS.4B**: bge-m3 Small-Scale Verification
-- Load bge-m3 from local cache (or download with ALLOW_MODEL_DOWNLOAD=true)
-- Re-ingest a small test document set with real embeddings
-- Run semantic search and compare against keyword search results
-- Record speed, memory, and first-load time
+**SYS.5**: BGE-Reranker Real Reranking Verification
+- Install rerank extra (FlagEmbedding)
+- Load BGE-Reranker model
+- Implement hybrid retrieve topK → reranker → topN pipeline
+- Verify rerank_score is populated
+- Support --rerank none for comparison

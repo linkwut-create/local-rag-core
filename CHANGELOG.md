@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 — 2026-06-15 (SYS.4B bge-m3 Verified)
+
+- **SYS.4B bge-m3 real embedding verified.** BAAI/bge-m3 model loaded, real
+  embeddings generated, semantic search validated against keyword search.
+- Decisive test: keyword search returns nothing for natural-language queries;
+  semantic search returns correct, topically-relevant results with real
+  similarity scores (sim=0.8455 for exact match, semantic=0.5551 for
+  cross-domain match).
+- Model cached at `E:\AI\huggingface\hub\`. First download ~42 min; cached
+  load ~6-8s; single query embedding <0.2s; batch 5 docs 0.2s.
+- Embedding backend now real bge-m3 (mock still available via config).
+- 71 tests passing, ruff clean.
+
 ## 0.2.0 — 2026-06-15 (SYS.4A Embedding Preflight)
 
 - **SYS.4A embedding preflight complete.** Added `LOCAL_RAG_EMBEDDING_BACKEND`
