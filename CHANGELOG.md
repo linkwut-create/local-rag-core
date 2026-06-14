@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 — 2026-06-14 (SYS.3 Zvec Persistence Verified)
+
+- **SYS.3 Zvec persistence verified.** Confirmed Zvec writes real native index
+  files (segments, manifest, idmap, deletion log), NOT JSON fallback.
+  Standalone process successfully opened persisted collection and queried
+  with scored results — index survives restart.
+- Index location: `storage/zvec/<pack_id>/` with native Zvec binary structure.
+
 ## 0.2.0 — 2026-06-14 (SYS.2 CLI Closed-Loop Verified)
 
 - **SYS.2 CLI closed-loop validation passed.** Full pack lifecycle verified

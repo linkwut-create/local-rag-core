@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-## Current Phase: SYS.2 — CLI Closed-Loop Verified
+## Current Phase: SYS.3 — Zvec Persistence Verified
 
 **Date:** 2026-06-14
 **Version:** 0.2.0
@@ -48,7 +48,6 @@
 ### What Is Not Yet Done
 - Real bge-m3 embedding integration
 - Real BGE-Reranker integration
-- Zvec persistent index verification (restart + reload)
 - MCP/HTTP interface standalone smoke test
 - Real project knowledge base population
 - External agent integration (Claude Code, Gemini CLI, etc.)
@@ -140,6 +139,38 @@ Every search result carries:
 
 ---
 
+## Verification Results (SYS.3 Zvec Persistence)
+
+| Check                            | Result        |
+|----------------------------------|---------------|
+| Zvec index files on disk         | ✅ Verified   |
+| Index structure (segments, manifest, idmap) | ✅ Native Zvec |
+| NOT JSON fallback                | ✅ Confirmed  |
+| Collection open after restart    | ✅ Verified   |
+| Query returns results with scores| ✅ Verified   |
+| Vector backend health            | zvec          |
+
+### Zvec Index Structure
+```
+storage/zvec/docs_test_pack/
+├── 0/           (segment data — 2 files)
+├── 1/           (segment data)
+├── del.0        (deletion log — 72 bytes)
+├── idmap.0/     (ID mapping — 14 files)
+├── LOCK         (lock file)
+└── manifest.3   (manifest — 210 bytes)
+```
+
+### Persistence Verification
+A standalone Python script (fresh process, no shared state) successfully:
+1. Opened the collection via `zvec.open(path=...)`
+2. Queried with a mock embedding vector
+3. Returned ranked results with scores
+
+This confirms the index survives process restart — Zvec is the real vector backend, not SimpleFlatVectorStore.
+
+---
+
 ## Architecture Notes
 
 - **private_kb**: User's long-term private notes (source_type=private)
@@ -153,8 +184,10 @@ Every search result carries:
 
 ## Next Phase
 
-**SYS.3**: Zvec Real Persistence Verification
-- Verify Zvec writes real index files to disk
-- Verify index can be loaded after process restart
-- Verify semantic search runs through Zvec (not simple_flat fallback)
-- Confirm index path in storage/zvec/
+**SYS.4**: bge-m3 Real Embedding Verification
+- Install embedding extra
+- Download/load BAAI/bge-m3 locally
+- Generate real embeddings for documents and queries
+- Run semantic search with real vectors
+- Compare against keyword search
+- Record speed, memory, and first-load time
