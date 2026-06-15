@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 — 2026-06-15 (WORK.1 Claude Code Integrated)
+
+- **WORK.1 Claude Code integration.** Added local-rag-core MCP server to
+  ~/.claude/mcp.json (takes effect on restart). All 4 tools verified
+  operational: kb.health, kb.list_packs, kb.search, kb.get_chunk.
+- Created CLAUDE.md with pre-modification workflow: Claude Code must query
+  local-rag-core before modifying code.
+- MCP remains strictly read-only (zero write tools exposed).
+- SYSTEM + WORK.1 complete. 71 tests passing, ruff clean.
+
 ## 0.2.0 — 2026-06-15 (SYS.7 MCP/HTTP Interfaces Verified)
 
 - **SYS.7 MCP/HTTP interface standalone smoke test passed.** MCP server

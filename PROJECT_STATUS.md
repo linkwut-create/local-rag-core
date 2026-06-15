@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-## Current Phase: SYS.7 — MCP/HTTP Interfaces Verified
+## Current Phase: WORK.1 — Claude Code Integration
 
 **Date:** 2026-06-15
 **Version:** 0.2.0
@@ -362,6 +362,38 @@ Write (token-gated):
 
 ---
 
+## Verification Results (WORK.1 Claude Code Integration)
+
+| Check                              | Result          |
+|------------------------------------|-----------------|
+| MCP server config added            | ✅ ~/.claude/mcp.json |
+| 4 MCP tools operational            | ✅ Verified     |
+| kb.health → status OK              | ✅ 2 packs, 37 chunks |
+| kb.list_packs → 2 packs            | ✅ Full metadata |
+| kb.search → attributed results     | ✅ chunk_id/source/pack/score |
+| kb.get_chunk → content retrieved   | ✅ Full text    |
+| Zero write tools in MCP            | ✅ Read-only    |
+| CLAUDE.md workflow created         | ✅ Pre-modification query flow |
+
+### Claude Code MCP Configuration
+```json
+"local-rag-core": {
+    "command": "python",
+    "args": ["-m", "local_rag_core.interfaces.mcp_server"],
+    "cwd": "C:\\Users\\Zero\\local-rag-core"
+}
+```
+Added to `~/.claude/mcp.json`. Takes effect on next Claude Code restart.
+
+### Pre-Modification Workflow (CLAUDE.md)
+Claude Code must query local-rag-core before modifying code:
+1. `kb.health` + `kb.list_packs` — system state
+2. `kb.search "<topic>"` — relevant decisions and constraints
+3. Summarize retrieved context
+4. Propose changes with attribution
+
+---
+
 ## Architecture Notes
 
 - **private_kb**: User's long-term private notes (source_type=private)
@@ -375,8 +407,7 @@ Write (token-gated):
 
 ## Next Phase
 
-**WORK.1**: Claude Code Read-Only Integration
-- Configure Claude Code to call local-rag-core MCP tools
-- Use kb.search before modifying code
-- Verify attribution-based answers
-- Keep write operations on CLI/HTTP only
+**WORK.2**: Gemini CLI / Codex Integration
+- Configure Gemini CLI and Codex/OpenCode to use the same MCP tools
+- Verify consistent results across different tools
+- Ensure no tool can write through MCP
