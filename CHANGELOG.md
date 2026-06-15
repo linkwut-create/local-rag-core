@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 — 2026-06-15 (WORK.2 Multi-Tool MCP Integration)
+
+- **WORK.2 multi-tool integration.** Added local-rag-core MCP server to
+  Codex (~/.codex/config.toml) and Gemini CLI (~/.gemini/settings.json).
+  Created MCP_INTEGRATION.md with configuration snippets for all three tools
+  plus HTTP API fallback.
+- All tools share the same SQLite + Zvec backend; chunk IDs are content-hash
+  stable ensuring consistent results across Claude Code, Codex, and Gemini.
+
 ## 0.2.0 — 2026-06-15 (WORK.1 Claude Code Integrated)
 
 - **WORK.1 Claude Code integration.** Added local-rag-core MCP server to

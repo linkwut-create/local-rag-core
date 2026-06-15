@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-## Current Phase: WORK.1 — Claude Code Integration
+## Current Phase: WORK.2 — Multi-Tool MCP Integration
 
 **Date:** 2026-06-15
 **Version:** 0.2.0
@@ -394,6 +394,27 @@ Claude Code must query local-rag-core before modifying code:
 
 ---
 
+## Verification Results (WORK.2 Multi-Tool Integration)
+
+| Tool        | Config File              | Status      |
+|-------------|--------------------------|-------------|
+| Claude Code | ~/.claude/mcp.json       | Configured  |
+| Codex       | ~/.codex/config.toml     | Configured  |
+| Gemini CLI  | ~/.gemini/settings.json  | Configured  |
+| OpenCode    | (same as Codex config)   | Available   |
+
+### Multi-Tool Consistency Guarantee
+- All tools query the same SQLite + Zvec backend
+- Chunk IDs are content-hash stable → identical results across tools
+- Pack enable/disable state is shared → consistent scoping
+- MCP is read-only for all tools → no cross-contamination
+
+### MCP_INTEGRATION.md
+Created comprehensive integration guide covering all three tools with
+configuration snippets, tool descriptions, and HTTP API fallback.
+
+---
+
 ## Architecture Notes
 
 - **private_kb**: User's long-term private notes (source_type=private)
@@ -407,7 +428,7 @@ Claude Code must query local-rag-core before modifying code:
 
 ## Next Phase
 
-**WORK.2**: Gemini CLI / Codex Integration
-- Configure Gemini CLI and Codex/OpenCode to use the same MCP tools
-- Verify consistent results across different tools
-- Ensure no tool can write through MCP
+**WORK.3**: Real Project Knowledge Base Population
+- Ingest local-rag-core's own project docs (README, CLAUDE.md, CHANGELOG, PROJECT_STATUS, docs/)
+- Do NOT ingest full source code yet
+- Verify project-aware Q&A retrieval

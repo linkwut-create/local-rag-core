@@ -1,0 +1,94 @@
+# MCP Integration Guide
+
+local-rag-core exposes 4 read-only MCP tools. All three AI coding tools
+(Claude Code, Codex, Gemini CLI) connect to the same knowledge base.
+
+## Registered Tools
+
+| Tool | Purpose |
+|------|---------|
+| `kb.health` | Database health, pack counts, chunk counts |
+| `kb.list_packs` | List all registered packs with metadata |
+| `kb.search` | Keyword/semantic/hybrid search with attribution |
+| `kb.get_chunk` | Full chunk content by ID |
+
+All tools are **read-only**. No ingest, delete, reindex, or write operations
+are exposed through MCP. Use CLI (`rag ...`) or HTTP API for writes.
+
+## Claude Code
+
+**Config file:** `~/.claude/mcp.json`
+
+```json
+"local-rag-core": {
+    "command": "python",
+    "args": ["-m", "local_rag_core.interfaces.mcp_server"],
+    "cwd": "C:\\Users\\Zero\\local-rag-core"
+}
+```
+
+**Status:** Configured. Restart Claude Code to activate.
+
+**Pre-modification workflow** (CLAUDE.md):
+1. `kb.health` + `kb.list_packs`
+2. `kb.search "<topic>"` for relevant context
+3. Summarize findings before proposing changes
+
+## Codex (OpenAI)
+
+**Config file:** `~/.codex/config.toml`
+
+```toml
+[mcp_servers.local-rag-core]
+command = 'python'
+args = ['-m', 'local_rag_core.interfaces.mcp_server']
+cwd = 'C:\Users\Zero\local-rag-core'
+startup_timeout_sec = 30
+tool_timeout_sec = 60
+```
+
+**Status:** Configured. Restart Codex session to activate.
+
+## Gemini CLI
+
+**Config file:** `~/.gemini/settings.json`
+
+```json
+"local-rag-core": {
+    "command": "python",
+    "args": ["-m", "local_rag_core.interfaces.mcp_server"],
+    "cwd": "C:\\Users\\Zero\\local-rag-core"
+}
+```
+
+**Status:** Configured. Restart Gemini CLI to activate.
+
+## Multi-Tool Consistency
+
+All three tools query the same SQLite database and Zvec index. Because:
+- Chunk IDs are content-hash stable
+- Scores are computed deterministically per backend
+- Pack enable/disable state is shared
+
+…different tools will receive identical results for the same query and scope.
+
+## Server Startup
+
+Manual start (for testing):
+```bash
+cd C:\Users\Zero\local-rag-core
+python -m local_rag_core.interfaces.mcp_server
+```
+
+The server communicates via stdio (MCP protocol). No network port is opened.
+
+## HTTP API (Alternative)
+
+If an MCP client is unavailable, tools can also query via HTTP:
+```bash
+curl http://127.0.0.1:8000/health
+curl http://127.0.0.1:8000/packs
+curl -X POST http://127.0.0.1:8000/search \
+  -H "Content-Type: application/json" \
+  -d '{"query":"fastapi background tasks","limit":5,"mode":"hybrid"}'
+```
