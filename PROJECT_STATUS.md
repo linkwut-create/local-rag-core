@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-## Current Phase: SYS.6 — Pack Lifecycle Verified
+## Current Phase: SYS.7 — MCP/HTTP Interfaces Verified
 
 **Date:** 2026-06-15
 **Version:** 0.2.0
@@ -46,8 +46,8 @@
 - **Vector store**: Falls back to SimpleFlatVectorStore if Zvec binary extension missing
 
 ### What Is Not Yet Done
-- MCP/HTTP interface standalone smoke test (SYS.7)
 - Real project knowledge base population (WORK.3)
+- External agent integration: Claude Code, Gemini CLI, Codex (WORK.1-2)
 - Real project knowledge base population
 - External agent integration (Claude Code, Gemini CLI, etc.)
 
@@ -323,6 +323,45 @@ Query "local knowledge library" after sys6_pack import:
 
 ---
 
+## Verification Results (SYS.7 MCP/HTTP Interface)
+
+| Check                              | Result          |
+|------------------------------------|-----------------|
+| MCP tools registered               | 4              |
+| MCP read-only enforcement          | 0 write tools  |
+| kb.health                          | OK             |
+| kb.list_packs                      | OK             |
+| kb.search (with attribution)       | OK             |
+| kb.get_chunk                       | OK             |
+| HTTP GET /health                   | 200            |
+| HTTP GET /packs                    | 200            |
+| HTTP POST /search                  | 200            |
+| HTTP GET /chunks/{id}              | 200            |
+| Write endpoint auth gate           | 6/6 gated      |
+
+### MCP Tools (Read-Only)
+```
+kb.health        — database health + counts
+kb.list_packs    — registered packs with metadata
+kb.search        — keyword/semantic/hybrid search with attribution
+kb.get_chunk     — full chunk content by ID
+```
+No write tools exposed: no ingest, delete, reindex, write_file, or
+download_pack tools registered in the MCP interface.
+
+### HTTP API
+Read-only (no auth):
+- GET /health — system health + diagnostics
+- GET /packs — list registered packs
+- POST /search — search across knowledge base
+- GET /chunks/{chunk_id} — retrieve chunk content
+
+Write (token-gated):
+- POST /packs/{id}/enable, /disable, /build, /export, /import
+- POST /project/ingest
+
+---
+
 ## Architecture Notes
 
 - **private_kb**: User's long-term private notes (source_type=private)
@@ -336,8 +375,8 @@ Query "local knowledge library" after sys6_pack import:
 
 ## Next Phase
 
-**SYS.7**: MCP / HTTP Interface Standalone Smoke Test
-- Start MCP server and verify tool schemas
-- Call kb.health, kb.list_packs, kb.search, kb.get_chunk
-- Start HTTP server and test /health, /packs, /search, /chunks
-- Confirm first version is read-only (no write tools exposed)
+**WORK.1**: Claude Code Read-Only Integration
+- Configure Claude Code to call local-rag-core MCP tools
+- Use kb.search before modifying code
+- Verify attribution-based answers
+- Keep write operations on CLI/HTTP only

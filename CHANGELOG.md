@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 — 2026-06-15 (SYS.7 MCP/HTTP Interfaces Verified)
+
+- **SYS.7 MCP/HTTP interface standalone smoke test passed.** MCP server
+  exposes exactly 4 read-only tools (kb.health, kb.list_packs, kb.search,
+  kb.get_chunk) with zero write tools. HTTP API read endpoints all return
+  200; all 6 write endpoints require token authentication.
+- SYSTEM phase complete: all 7 SYS stages verified. All three core backends
+  (bge-m3 embedding, Zvec vector, BGE-Reranker) running real, not mock.
+  71 tests passing, ruff clean.
+- Ready for WORKFLOW phase: external agent integration.
+
 ## 0.2.0 — 2026-06-15 (SYS.6 Pack Lifecycle Verified)
 
 - **SYS.6 pack lifecycle verified.** Full build → export → import round-trip
