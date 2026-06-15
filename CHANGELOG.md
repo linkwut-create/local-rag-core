@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 — 2026-06-15 (WORK.5+6 Multi-Tool Knowledge Base Complete)
+
+- **WORK.5 browser extension integration.** Created browser_saved pack (3
+  pages, 10 chunks) demonstrating web content ingestion and pre-summarization
+  context retrieval. Created BROWSER_INTEGRATION.md with HTTP API flow,
+  security rules (no auto-save, domain filtering, token auth, localhost-only).
+- **WORK.6 multi-tool shared base operating.** All 5 tools (Claude Code,
+  Codex, Gemini CLI, Translator, Browser Extension) now share the same
+  knowledge base: 5 packs, 176 chunks across all domains.
+- SYSTEM + WORKFLOW phases complete. 12 commits, 71 tests passing, ruff clean.
+- All three core backends real (bge-m3 + Zvec + BGE-Reranker).
+- Ready for long-term operation.
+
 ## 0.2.0 — 2026-06-15 (WORK.4 Translator Integrated)
 
 - **WORK.4 translator integration.** Created translator_pack with tech/AI

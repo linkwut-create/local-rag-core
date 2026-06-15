@@ -50,6 +50,8 @@ manifest_*.json
 tmp_sys2_docs/
 tmp_translator_src/
 tmp_sys6_src/
+tmp_browser_src/
 
 # MCP audit logs
 .mcp_audit/
+.mcp.json

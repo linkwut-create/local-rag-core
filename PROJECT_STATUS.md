@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-## Current Phase: WORK.4 — Translator Integration
+## Current Phase: WORK.5 — Browser Extension Integrated
 
 **Date:** 2026-06-15
 **Version:** 0.2.0
@@ -47,7 +47,8 @@
 
 ### What Is Not Yet Done
 - Source code indexing (intentionally deferred)
-- Browser extension integration (WORK.5)
+- Large-scale pack distribution
+- Multi-user access control
 - Real project knowledge base population
 - External agent integration (Claude Code, Gemini CLI, etc.)
 
@@ -486,6 +487,52 @@ general:     any → ZH, natural tone, localize idioms
 
 ---
 
+## Verification Results (WORK.5 Browser Extension)
+
+| Check                              | Result          |
+|------------------------------------|-----------------|
+| Browser pack created               | ✅ 3 pages     |
+| Chunks indexed                     | 10             |
+| Total packs / chunks               | 5 / 176        |
+| Pre-summarization retrieval        | ✅ Hits        |
+| Cross-article retrieval            | ✅ Hits        |
+| BROWSER_INTEGRATION.md             | ✅ Created     |
+| Temporary vs permanent distinction | ✅ Documented   |
+| Sensitive domain filtering         | ✅ Documented   |
+
+### Browser Pack Contents
+```
+browser_saved/ (10 chunks)
+├── page_rag_explained.md       (RAG intro, how it works, key components)
+├── page_zvec_intro.md          (Zvec features, local-rag-core usage)
+└── page_transformer_terms.md   (cross-encoder, bi-encoder, key terms)
+```
+
+### HTTP API Flow
+```
+Before reading a page:
+  POST /search → retrieve related saved content → inform reading
+
+User explicitly saves a page:
+  Extract content → POST /packs/build → indexed in browser_saved
+
+Security:
+  - No auto-save (user must trigger)
+  - Sensitive domain blocklist
+  - Token auth for writes
+  - 127.0.0.1 only (no network exposure)
+```
+
+### Integration Guide
+Created BROWSER_INTEGRATION.md with:
+- API endpoint reference
+- Integration flow diagram
+- JavaScript configuration snippet
+- Security rules and domain filtering
+- Server startup instructions
+
+---
+
 ## Architecture Notes
 
 - **private_kb**: User's long-term private notes (source_type=private)
@@ -499,8 +546,8 @@ general:     any → ZH, natural tone, localize idioms
 
 ## Next Phase
 
-**WORK.5**: Browser Extension Integration
-- Connect browser extension to local-rag-core via HTTP API
-- Enable web page content ingestion (manual trigger only)
-- Support pre-summary context retrieval
-- Distinguish temporary page context from permanent packs
+**WORK.6**: Multi-Tool Shared Knowledge Base
+- Ongoing operation: all 5 tools query the same knowledge base
+- Maintain pack hygiene (no auto-ingestion, no cross-contamination)
+- Periodic re-indexing with updated embeddings
+- Pack versioning and distribution strategy
