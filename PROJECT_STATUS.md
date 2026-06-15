@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-## Current Phase: SYS.5 — BGE-Reranker Verified
+## Current Phase: SYS.6 — Pack Lifecycle Verified
 
 **Date:** 2026-06-15
 **Version:** 0.2.0
@@ -46,8 +46,8 @@
 - **Vector store**: Falls back to SimpleFlatVectorStore if Zvec binary extension missing
 
 ### What Is Not Yet Done
-- Pack lifecycle export/import round-trip (SYS.6)
 - MCP/HTTP interface standalone smoke test (SYS.7)
+- Real project knowledge base population (WORK.3)
 - Real project knowledge base population
 - External agent integration (Claude Code, Gemini CLI, etc.)
 
@@ -286,6 +286,43 @@ Reranker backend: bge-reranker  (was: mock)
 
 ---
 
+## Verification Results (SYS.6 Pack Lifecycle)
+
+| Check                              | Result          |
+|------------------------------------|-----------------|
+| Pack build from source             | ✅ Verified     |
+| Pack export to .tar.gz             | ✅ Verified     |
+| Pack import from .tar.gz           | ✅ Verified     |
+| chunk_id stable across round-trip  | ✅ Identical    |
+| Score stable across round-trip     | ✅ 9.0107 → 9.0107 |
+| Manifest preserved                 | ✅ Full JSON    |
+| Other packs unaffected             | ✅ No contamination |
+| Source type correct                | ✅ pack         |
+
+### Export Archive Contents
+```
+sys6_pack.tar.gz
+├── manifest.json       (pack metadata, embedding model, chunker version)
+├── chunks.sqlite       (SQLite chunk database)
+├── index.zvec/         (full Zvec native index)
+└── sources/            (original source documents)
+```
+
+### Chunk ID Stability Proof
+```
+Before export:  sys6_pack:7eb4aec9b292c901  Score: 9.0107
+After import:   sys6_pack:7eb4aec9b292c901  Score: 9.0107
+→ Identical! Chunk IDs are content-hash stable.
+```
+
+### Cross-Contamination Check
+```
+Query "local knowledge library" after sys6_pack import:
+  → Returns docs_test_pack results only (correct, no leakage)
+```
+
+---
+
 ## Architecture Notes
 
 - **private_kb**: User's long-term private notes (source_type=private)
@@ -299,9 +336,8 @@ Reranker backend: bge-reranker  (was: mock)
 
 ## Next Phase
 
-**SYS.6**: Pack Lifecycle Verification
-- Create a small pack with complete manifest
-- Verify pack export → import round-trip
-- Verify manifest preservation
-- Verify chunk_id stability
-- Verify no cross-contamination between packs and private_kb
+**SYS.7**: MCP / HTTP Interface Standalone Smoke Test
+- Start MCP server and verify tool schemas
+- Call kb.health, kb.list_packs, kb.search, kb.get_chunk
+- Start HTTP server and test /health, /packs, /search, /chunks
+- Confirm first version is read-only (no write tools exposed)

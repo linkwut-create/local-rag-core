@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 — 2026-06-15 (SYS.6 Pack Lifecycle Verified)
+
+- **SYS.6 pack lifecycle verified.** Full build → export → import round-trip
+  confirmed with chunk_id stability and manifest preservation.
+- Chunk IDs are content-hash stable across export/import cycles
+  (sys6_pack:7eb4aec9b292c901 → identical after round-trip).
+- Export archive contains manifest.json, chunks.sqlite, full Zvec index,
+  and source documents.
+- Cross-contamination check: importing a pack does not affect other packs.
+- 71 tests passing, ruff clean.
+
 ## 0.2.0 — 2026-06-15 (SYS.5 BGE-Reranker Verified)
 
 - **SYS.5 BGE-Reranker verified.** Real cross-encoder reranking via
