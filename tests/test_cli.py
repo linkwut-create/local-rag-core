@@ -22,7 +22,8 @@ def test_cli_health(cli_db):
     assert ("Embedding backend: mock" in result.stdout or
             "Embedding backend: bge-m3" in result.stdout)
     assert "Vector backend:" in result.stdout
-    assert "Reranker backend: mock" in result.stdout
+    assert ("Reranker backend: mock" in result.stdout or
+            "Reranker backend: bge-reranker" in result.stdout)
     assert "Registered packs: 0" in result.stdout
 
 def test_cli_pack_list_empty(cli_db):

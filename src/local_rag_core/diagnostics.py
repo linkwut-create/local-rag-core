@@ -69,7 +69,7 @@ def get_system_status(db_path: Path = DB_PATH) -> dict:
 
     # 5. Reranker Backend
     try:
-        import FlagEmbedding  # noqa: F401
+        from sentence_transformers import CrossEncoder  # noqa: F401
         status["reranker_backend"] = "bge-reranker"
     except ImportError:
         status["reranker_backend"] = "mock"

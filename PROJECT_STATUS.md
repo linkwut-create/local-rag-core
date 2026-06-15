@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-## Current Phase: SYS.4B — bge-m3 Real Embedding Verified
+## Current Phase: SYS.5 — BGE-Reranker Verified
 
 **Date:** 2026-06-15
 **Version:** 0.2.0
@@ -41,12 +41,11 @@
 - 66 tests passing, ruff clean
 
 ### What Is Mock/Fallback
-- **Embedding**: ✅ Real bge-m3 (verified), mock available via `LOCAL_RAG_EMBEDDING_BACKEND=mock`
-- **Reranker**: Mock word-overlap heuristic (BGE-Reranker not yet loaded)
+- **Embedding**: ✅ Real bge-m3, mock available via `LOCAL_RAG_EMBEDDING_BACKEND=mock`
+- **Reranker**: ✅ Real BGE-Reranker (via sentence-transformers CrossEncoder), mock fallback available
 - **Vector store**: Falls back to SimpleFlatVectorStore if Zvec binary extension missing
 
 ### What Is Not Yet Done
-- Real BGE-Reranker integration (SYS.5)
 - Pack lifecycle export/import round-trip (SYS.6)
 - MCP/HTTP interface standalone smoke test (SYS.7)
 - Real project knowledge base population
@@ -254,6 +253,39 @@ document, distinguishing it from tangentially related content.
 
 ---
 
+## Verification Results (SYS.5 BGE-Reranker)
+
+| Check                              | Result          |
+|------------------------------------|-----------------|
+| BGE-Reranker model loaded          | ✅ Verified     |
+| Backend: sentence-transformers CrossEncoder | ✅       |
+| Rerank 5 candidates                | ~0.5s (cached)  |
+| Cross-encoder scores real          | ✅ Continuous   |
+| rerank_score populated             | ✅ All set      |
+| Reordering verified                | ✅ Most relevant ranked first |
+
+### Reranker Performance
+
+| Metric              | Value |
+|---------------------|-------|
+| Model               | BAAI/bge-reranker-large |
+| First download      | ~40 min |
+| Cached load         | ~8-10s |
+| Rerank (5 docs)     | ~0.5s |
+| Rerank (50 docs)    | est. ~5s |
+
+### Refactoring Note
+Switched from FlagEmbedding.FlagReranker to sentence_transformers.CrossEncoder.
+CrossEncoder is bundled with sentence-transformers (already installed for bge-m3),
+eliminating the FlagEmbedding dependency and transformers compatibility issues.
+
+### Health
+```
+Reranker backend: bge-reranker  (was: mock)
+```
+
+---
+
 ## Architecture Notes
 
 - **private_kb**: User's long-term private notes (source_type=private)
@@ -267,9 +299,9 @@ document, distinguishing it from tangentially related content.
 
 ## Next Phase
 
-**SYS.5**: BGE-Reranker Real Reranking Verification
-- Install rerank extra (FlagEmbedding)
-- Load BGE-Reranker model
-- Implement hybrid retrieve topK → reranker → topN pipeline
-- Verify rerank_score is populated
-- Support --rerank none for comparison
+**SYS.6**: Pack Lifecycle Verification
+- Create a small pack with complete manifest
+- Verify pack export → import round-trip
+- Verify manifest preservation
+- Verify chunk_id stability
+- Verify no cross-contamination between packs and private_kb

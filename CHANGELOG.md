@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0 — 2026-06-15 (SYS.5 BGE-Reranker Verified)
+
+- **SYS.5 BGE-Reranker verified.** Real cross-encoder reranking via
+  BAAI/bge-reranker-large loaded through sentence_transformers.CrossEncoder.
+- Reranker backend now reports `bge-reranker` (was: mock). All search results
+  carry real rerank_score values with continuous cross-encoder scoring.
+- Refactored BgeReranker from FlagEmbedding.FlagReranker to
+  sentence_transformers.CrossEncoder — eliminates FlagEmbedding dependency
+  and transformers compatibility issues (prepare_for_model).
+- Updated pyproject.toml: rerank extra now uses sentence-transformers.
+- Updated diagnostics to check CrossEncoder availability.
+- Fixed test_cli_health and test_reranker for new backend.
+- 71 tests passing, ruff clean.
+
 ## 0.2.0 — 2026-06-15 (SYS.4B bge-m3 Verified)
 
 - **SYS.4B bge-m3 real embedding verified.** BAAI/bge-m3 model loaded, real

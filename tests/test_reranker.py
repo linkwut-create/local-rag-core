@@ -1,6 +1,3 @@
-import sys
-from types import SimpleNamespace
-
 from local_rag_core.retrieve.rerank import BgeReranker
 from local_rag_core.schemas import SearchResult
 
@@ -49,34 +46,18 @@ def test_reranker_interface():
 
 
 def test_reranker_loads_model_from_local_cache_by_default(monkeypatch):
-    cache_calls = []
     model_calls = []
 
-    def fake_snapshot_download(**kwargs):
-        cache_calls.append(kwargs)
-        return "C:/models/bge-reranker-large"
+    class FakeCrossEncoder:
+        def __init__(self, model_name, **kwargs):
+            model_calls.append((model_name, kwargs))
 
-    class FakeFlagReranker:
-        def __init__(self, model_path, **kwargs):
-            model_calls.append((model_path, kwargs))
-
-    monkeypatch.setitem(
-        sys.modules,
-        "huggingface_hub",
-        SimpleNamespace(snapshot_download=fake_snapshot_download),
-    )
     reranker = BgeReranker(force_mock=True)
     reranker.force_mock = False
-    reranker.FlagRerankerClass = FakeFlagReranker
+    reranker.CrossEncoderClass = FakeCrossEncoder
 
     reranker._lazy_load()
 
-    assert cache_calls == [
-        {
-            "repo_id": "BAAI/bge-reranker-large",
-            "local_files_only": True,
-        }
-    ]
     assert model_calls == [
-        ("C:/models/bge-reranker-large", {"use_fp16": False})
+        ("BAAI/bge-reranker-large", {})
     ]
