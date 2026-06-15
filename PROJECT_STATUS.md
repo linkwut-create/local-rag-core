@@ -1,9 +1,10 @@
 # PROJECT_STATUS.md
 
-## Current Phase: WORK.6 Complete — Multi-Tool Knowledge Base Operating
+## Current Phase: OPS.0 Complete — Baseline Freeze
 
 **Date:** 2026-06-15
-**Version:** 0.2.0
+**Version:** 0.3.0
+**Next:** OPS.1 Runtime Acceptance (see OPS_PLAN.md)
 
 ---
 
@@ -544,15 +545,10 @@ Created BROWSER_INTEGRATION.md with:
 
 ## Next Phase
 
-**OP.1: Long-Term Operation / Maintenance**
-- All 5 tools (Claude Code, Codex, Gemini CLI, Translator, Browser Extension)
-  query the same knowledge base — 5 packs, 176 chunks
-- Maintain pack hygiene (no auto-ingestion, no cross-contamination)
-- Periodic re-indexing with updated embeddings
-- Pack versioning and distribution strategy
-- Repository hygiene: keep docs, tests, and lint clean
+See **OPS_PLAN.md** for the full OPS phase roadmap (OPS.0–OPS.8).
 
-**WORK.7 (deferred)**: Source Code Indexing Preflight
-- Index local-rag-core's own source code for code-aware retrieval
-- Requires AST-aware chunking and import-graph awareness
-- Not started — intentionally deferred
+**OPS.1: Runtime Acceptance** — verify Claude Code, Codex, and Gemini CLI
+can all call MCP tools at runtime with consistent results.
+
+**OPS.2: Knowledge Governance** — formalize source_type boundaries, pack
+naming rules, and temporary vs permanent content policies.
