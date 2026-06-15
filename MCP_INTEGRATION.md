@@ -17,6 +17,30 @@ are exposed through MCP. Use CLI (`rag ...`) or HTTP API for writes.
 
 ## Claude Code
 
+You can register the server at the **project level** (recommended when working
+inside `local-rag-core`) or at the user level.
+
+### Project-level config (recommended)
+
+**Config file:** `C:\Users\Zero\local-rag-core\.mcp.json`
+
+```json
+{
+  "mcpServers": {
+    "local-rag-core": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["-m", "local_rag_core.interfaces.mcp_server"],
+      "cwd": "C:\\Users\\Zero\\local-rag-core"
+    }
+  }
+}
+```
+
+**Status:** Created. Claude Code auto-starts the server when entering this directory.
+
+### User-level config
+
 **Config file:** `~/.claude/mcp.json`
 
 ```json

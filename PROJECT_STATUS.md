@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-## Current Phase: WORK.5 — Browser Extension Integrated
+## Current Phase: WORK.6 Complete — Multi-Tool Knowledge Base Operating
 
 **Date:** 2026-06-15
 **Version:** 0.2.0
@@ -14,8 +14,8 @@
 | Database (SQLite)  | OK          |
 | FTS5               | OK          |
 | Vector backend     | zvec        |
-| Embedding backend  | mock        |
-| Reranker backend   | mock        |
+| Embedding backend  | bge-m3      |
+| Reranker backend   | bge-reranker   |
 | MCP dependency     | available   |
 | API dependency     | available   |
 
@@ -38,7 +38,7 @@
 - Re-ingestion removes stale chunks and vectors
 - Security: path traversal rejection, unsafe pack ID rejection, sensitive file exclusions
 - CI workflow (GitHub Actions)
-- 66 tests passing, ruff clean
+- 71 tests passing, ruff clean
 
 ### What Is Mock/Fallback
 - **Embedding**: ✅ Real bge-m3, mock available via `LOCAL_RAG_EMBEDDING_BACKEND=mock`
@@ -49,8 +49,6 @@
 - Source code indexing (intentionally deferred)
 - Large-scale pack distribution
 - Multi-user access control
-- Real project knowledge base population
-- External agent integration (Claude Code, Gemini CLI, etc.)
 
 ---
 
@@ -546,8 +544,15 @@ Created BROWSER_INTEGRATION.md with:
 
 ## Next Phase
 
-**WORK.6**: Multi-Tool Shared Knowledge Base
-- Ongoing operation: all 5 tools query the same knowledge base
+**OP.1: Long-Term Operation / Maintenance**
+- All 5 tools (Claude Code, Codex, Gemini CLI, Translator, Browser Extension)
+  query the same knowledge base — 5 packs, 176 chunks
 - Maintain pack hygiene (no auto-ingestion, no cross-contamination)
 - Periodic re-indexing with updated embeddings
 - Pack versioning and distribution strategy
+- Repository hygiene: keep docs, tests, and lint clean
+
+**WORK.7 (deferred)**: Source Code Indexing Preflight
+- Index local-rag-core's own source code for code-aware retrieval
+- Requires AST-aware chunking and import-graph awareness
+- Not started — intentionally deferred
