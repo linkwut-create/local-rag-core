@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-## Current Phase: WORK.2 — Multi-Tool MCP Integration
+## Current Phase: WORK.3 — Project Knowledge Populated
 
 **Date:** 2026-06-15
 **Version:** 0.2.0
@@ -46,8 +46,9 @@
 - **Vector store**: Falls back to SimpleFlatVectorStore if Zvec binary extension missing
 
 ### What Is Not Yet Done
-- Real project knowledge base population (WORK.3)
-- External agent integration: Claude Code, Gemini CLI, Codex (WORK.1-2)
+- Source code indexing (intentionally deferred)
+- Translator integration (WORK.4)
+- Browser extension integration (WORK.5)
 - Real project knowledge base population
 - External agent integration (Claude Code, Gemini CLI, etc.)
 
@@ -415,6 +416,43 @@ configuration snippets, tool descriptions, and HTTP API fallback.
 
 ---
 
+## Verification Results (WORK.3 Project Knowledge Population)
+
+| Check                              | Result          |
+|------------------------------------|-----------------|
+| Docs ingested                      | 6 files + docs/ |
+| Chunks indexed                     | 118            |
+| Source type                        | private_project |
+| Total packs                        | 3              |
+| Total chunks                       | 155            |
+| Q&A: project phase                 | ✅ Hits        |
+| Q&A: MCP tools + read-only         | ✅ Hits        |
+| Q&A: pack build/export/import      | ✅ Hits        |
+| --no-private excludes project docs | ✅ Verified    |
+
+### Ingested Documents
+```
+README.md             → 38 chunks
+CLAUDE.md             →  5 chunks
+PROJECT_STATUS.md     → 43 chunks
+CHANGELOG.md          → 10 chunks
+MCP_INTEGRATION.md    →  8 chunks
+docs/plans/*.md       → 14 chunks
+Total: 118 chunks (private_project)
+```
+
+### Isolation Verification
+```
+"current phase of the project" WITH private:
+  → PROJECT_STATUS.md (private_project) ✅
+
+"current phase of the project" --no-private:
+  → sys6_pack + docs_test_pack (public packs only) ✅
+  → Zero private_project results leaked
+```
+
+---
+
 ## Architecture Notes
 
 - **private_kb**: User's long-term private notes (source_type=private)
@@ -428,7 +466,8 @@ configuration snippets, tool descriptions, and HTTP API fallback.
 
 ## Next Phase
 
-**WORK.3**: Real Project Knowledge Base Population
-- Ingest local-rag-core's own project docs (README, CLAUDE.md, CHANGELOG, PROJECT_STATUS, docs/)
-- Do NOT ingest full source code yet
-- Verify project-aware Q&A retrieval
+**WORK.4**: Translator Integration
+- Connect local-translator-agent to local-rag-core
+- Ingest terminology, translation history, and user corrections
+- Verify consistent terminology retrieval
+- Profile-specific retrieval

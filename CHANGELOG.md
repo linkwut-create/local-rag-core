@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 — 2026-06-15 (WORK.3 Project Knowledge Populated)
+
+- **WORK.3 project knowledge base populated.** Ingested 118 chunks from
+  local-rag-core's own documentation (README, CLAUDE.md, PROJECT_STATUS,
+  CHANGELOG, MCP_INTEGRATION, docs/plans/) as private_project.
+- --no-private correctly excludes project docs; other packs unaffected.
+- Q&A verified: project phase, MCP tools, pack lifecycle all hit correct
+  source documents with proper source_type attribution.
+- Full source code intentionally NOT ingested (deferred).
+- 71 tests passing, ruff clean.
+
 ## 0.2.0 — 2026-06-15 (WORK.2 Multi-Tool MCP Integration)
 
 - **WORK.2 multi-tool integration.** Added local-rag-core MCP server to
