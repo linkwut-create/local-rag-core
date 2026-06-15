@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 — 2026-06-15 (WORK.4 Translator Integrated)
+
+- **WORK.4 translator integration.** Created translator_pack with tech/AI
+  terminology (9 terms), Nishida Kitaro philosophy glossary (8 terms),
+  3 translation profiles (tech-docs, philosophy, general), and 4 sample
+  translation history entries with user corrections.
+- Scoped retrieval verified: terminology consistency, historical
+  translation recall, and profile-specific rules all queryable.
+- 4 packs, 166 chunks total. 71 tests passing, ruff clean.
+
 ## 0.2.0 — 2026-06-15 (WORK.3 Project Knowledge Populated)
 
 - **WORK.3 project knowledge base populated.** Ingested 118 chunks from

@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-## Current Phase: WORK.3 — Project Knowledge Populated
+## Current Phase: WORK.4 — Translator Integration
 
 **Date:** 2026-06-15
 **Version:** 0.2.0
@@ -47,7 +47,6 @@
 
 ### What Is Not Yet Done
 - Source code indexing (intentionally deferred)
-- Translator integration (WORK.4)
 - Browser extension integration (WORK.5)
 - Real project knowledge base population
 - External agent integration (Claude Code, Gemini CLI, etc.)
@@ -453,6 +452,40 @@ Total: 118 chunks (private_project)
 
 ---
 
+## Verification Results (WORK.4 Translator Integration)
+
+| Check                              | Result          |
+|------------------------------------|-----------------|
+| Translator pack created            | ✅ 4 docs      |
+| Terminology (tech)                 | ✅ 9 terms     |
+| Terminology (Nishida philosophy)   | ✅ 8 terms     |
+| Translation profiles               | ✅ 3 profiles  |
+| Translation history                | ✅ 4 entries   |
+| Chunks indexed                     | 11             |
+| Total packs / chunks               | 4 / 166        |
+| Tech term retrieval                | ✅ Hits        |
+| Nishida term retrieval             | ✅ Hits        |
+| Profile-specific retrieval         | ✅ Hits        |
+| Historical translation recall      | ✅ Hits        |
+
+### Translator Pack Contents
+```
+translator_pack/
+├── terminology_tech.md       (AI/ML + software terms, JA/ZH/EN)
+├── nishida_terms.md          (Nishida Kitaro philosophy glossary)
+├── translation_profile.md    (tech-docs, philosophy, general profiles)
+└── translation_history.md    (sample query → translation → correction log)
+```
+
+### Profile Structure
+```
+tech-docs:   EN/JA → ZH, keep acronyms, formal tone
+philosophy:  JA → ZH/EN, preserve kanji, add translator notes
+general:     any → ZH, natural tone, localize idioms
+```
+
+---
+
 ## Architecture Notes
 
 - **private_kb**: User's long-term private notes (source_type=private)
@@ -466,8 +499,8 @@ Total: 118 chunks (private_project)
 
 ## Next Phase
 
-**WORK.4**: Translator Integration
-- Connect local-translator-agent to local-rag-core
-- Ingest terminology, translation history, and user corrections
-- Verify consistent terminology retrieval
-- Profile-specific retrieval
+**WORK.5**: Browser Extension Integration
+- Connect browser extension to local-rag-core via HTTP API
+- Enable web page content ingestion (manual trigger only)
+- Support pre-summary context retrieval
+- Distinguish temporary page context from permanent packs
