@@ -1,22 +1,22 @@
 # PROJECT_STATUS.md
 
-## Current Phase: OPS.4 Complete — Real Translator Runtime Integration
+## Current Phase: OPS.5 Complete — Browser Extension Pre-Check
 
 **Date:** 2026-06-16
-**Version:** 0.3.4
-**Next:** OPS.5 Browser Extension Pre-Check
+**Version:** 0.3.5
+**Next:** OPS.6 Source Code Indexing Pre-Check
 
 ---
 
-## OPS.4 Progress
+## OPS.5 Progress
 
 | Task | Status |
 |------|--------|
-| Translator-side read-only HTTP client for local-rag-core | ✅ Done |
-| Augment translation prompts with local-rag terminology context | ✅ Done |
-| Graceful fallback when local-rag-core is unavailable | ✅ Done |
-| Debug logging of chunk_id / pack_id / source_path | ✅ Done |
-| Test coverage for client and augmentation | ✅ Done |
+| Browser extension can detect local-rag-core availability | ✅ Done |
+| Browser extension can query browser_saved pack before translation | ✅ Done |
+| Browser extension can save current page as temporary/permanent context | ✅ Done |
+| Sensitive domain filtering implemented | ✅ Done |
+| Write token required for /packs/build | ✅ Done |
 | Update OPS_PLAN.md / PROJECT_STATUS.md / CHANGELOG.md | ✅ Done |
 
 ---

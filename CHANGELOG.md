@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.5 — 2026-06-16 (OPS.5 Browser Extension Pre-Check)
+
+- **OPS.5 browser extension local-rag-core integration.** The Chrome extension in
+  local-translator-agent now integrates with local-rag-core for context-aware
+  webpage translation and explicit page saving.
+- Added browser_extension/immersive_local/local_rag.js with settings management,
+  read-only /search context retrieval (scoped to browser_saved), sensitive-domain
+  filtering, and token-gated /packs/build page saving.
+- Modified background_worker.js to fetch browser_saved context before translating
+  and to expose a Save page to local-rag-core context-menu action.
+- Modified content_web_translate.js to extract page title, main text, and URL when
+  the user triggers save.
+- Added local-rag-core settings UI to options.html / options.js: enable toggle,
+  API URL, write token, and sensitive-domain blocklist.
+- Added notifications permission to manifest.json for save-status feedback.
+- All writes remain explicit and token-gated; the extension does not auto-save pages.
+
 ## 0.3.4 — 2026-06-16 (OPS.4 Translator Runtime Integration)
 
 - **OPS.4 translator real runtime integration.** `local-translator-agent` now
