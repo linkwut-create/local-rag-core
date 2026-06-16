@@ -1,6 +1,6 @@
-import pytest
+import json
 
-pytest.importorskip("fastmcp")
+import pytest
 
 import local_rag_core.interfaces.mcp_server as mcp_server
 from local_rag_core.packs.manager import PackManager
@@ -12,91 +12,80 @@ def mcp_db(temp_db_path, monkeypatch):
     monkeypatch.setattr(mcp_server, "DB_PATH", temp_db_path)
     return temp_db_path
 
+
+def _extract_text_content(result):
+    """Extract JSON payload from a list of MCP TextContent objects."""
+    assert result, "Tool returned empty result"
+    assert result[0].type == "text"
+    return json.loads(result[0].text)
+
+
 @pytest.mark.anyio
 async def test_mcp_tools_registration(mcp_db):
-    """Verify that all four required read-only tools are properly registered on the FastMCP app."""
-    tools = await mcp_server.mcp.list_tools()
+    """Verify that all four required read-only tools are properly registered."""
+    tools = await mcp_server.list_tools()
     tool_names = {t.name for t in tools}
     expected_names = {"kb.health", "kb.list_packs", "kb.search", "kb.get_chunk"}
     assert expected_names.issubset(tool_names)
 
-def extract_mcp_result(result):
-    if result.structured_content is not None:
-        if "result" in result.structured_content:
-            val = result.structured_content["result"]
-            if isinstance(val, list):
-                return val
-        return result.structured_content
-    if result.content:
-        import json
-        return json.loads(result.content[0].text)
-    return None
 
 @pytest.mark.anyio
 async def test_mcp_health_tool(mcp_db):
     """Test the kb.health tool's return values and schema."""
-    tools = await mcp_server.mcp.list_tools()
-    tool = next(t for t in tools if t.name == "kb.health")
-    
-    # Execute tool
-    result = await tool.run(arguments={})
-    data = extract_mcp_result(result)
+    result = await mcp_server.call_tool("kb.health", {})
+    data = _extract_text_content(result)
+
     assert data is not None
-    
     assert data["status"] == "OK"
     assert "registered_packs" in data
     assert "indexed_chunks" in data
     assert "audit_log_records" in data
 
+
 @pytest.mark.anyio
 async def test_mcp_list_packs_tool(mcp_db, temp_dir):
     """Test the kb.list_packs tool with empty registry and after ingestion."""
-    tools = await mcp_server.mcp.list_tools()
-    list_tool = next(t for t in tools if t.name == "kb.list_packs")
-    
     # 1. Check empty
-    res_empty = await list_tool.run(arguments={})
-    assert extract_mcp_result(res_empty) == []
-    
+    res_empty = await mcp_server.call_tool("kb.list_packs", {})
+    data_empty = _extract_text_content(res_empty)
+    assert data_empty["packs"] == []
+
     # 2. Ingest some text file under a pack to create one
     doc_path = temp_dir / "test_doc.txt"
     with open(doc_path, "w", encoding="utf-8") as f:
         f.write("A test document for MCP listing.")
-        
+
     manager = PackManager(mcp_db)
     manager.ingest_path(doc_path, pack_id="mcp_pack", source_type="pack")
-    
+
     # 3. Check registered packs list
-    res_packs = await list_tool.run(arguments={})
-    packs = extract_mcp_result(res_packs)
+    res_packs = await mcp_server.call_tool("kb.list_packs", {})
+    packs = _extract_text_content(res_packs)["packs"]
     assert len(packs) == 1
     assert packs[0]["pack_id"] == "mcp_pack"
     assert packs[0]["status"] == "enabled"
 
+
 @pytest.mark.anyio
 async def test_mcp_search_and_get_chunk(mcp_db, temp_dir):
     """Test search and retrieve chunk tools via MCP."""
-    tools = await mcp_server.mcp.list_tools()
-    search_tool = next(t for t in tools if t.name == "kb.search")
-    get_chunk_tool = next(t for t in tools if t.name == "kb.get_chunk")
-    
     # Ingest document
     doc_path = temp_dir / "test_mcp.md"
     with open(doc_path, "w", encoding="utf-8") as f:
         f.write("# MCP Guide\n\nThis is a specific text about MCP server protocols.")
-        
+
     manager = PackManager(mcp_db)
     manager.ingest_path(doc_path, pack_id="mcp_guide", source_type="private")
-    
+
     # Search
-    res_search = await search_tool.run(arguments={"query": "protocols", "limit": 5})
-    results = extract_mcp_result(res_search)
+    res_search = await mcp_server.call_tool("kb.search", {"query": "protocols", "limit": 5})
+    results = _extract_text_content(res_search)["results"]
     assert len(results) >= 1
     chunk_id = results[0]["chunk_id"]
     assert "mcp_guide" in chunk_id
-    
+
     # Get Chunk details
-    res_chunk = await get_chunk_tool.run(arguments={"chunk_id": chunk_id})
-    chunk = extract_mcp_result(res_chunk)
+    res_chunk = await mcp_server.call_tool("kb.get_chunk", {"chunk_id": chunk_id})
+    chunk = _extract_text_content(res_chunk)
     assert chunk["chunk_id"] == chunk_id
     assert "protocols" in chunk["text"]
