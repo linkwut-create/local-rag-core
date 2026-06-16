@@ -125,36 +125,33 @@ bge-m3 semantic embedding verification
 - 只读边界检查通过：工具名不含 `ingest` / `import` / `export` / `delete` /
   `remove` / `reindex` / `write` / `download` / `project`。
 
-### OPS.2：知识治理与资料分类
+### OPS.2：知识治理与资料分类 ✅ DONE (2026-06-16)
 
 **目标：** 建立长期使用规则，防止资料库混乱。
 
-**知识类型：**
-```text
-private_project     当前项目私有资料
-pack                可移植资料包
-translator_pack     翻译器术语/译法/历史
-browser_context     浏览器临时上下文
-source_code_index   源码索引，后续单独启用
-scratch             临时实验资料，不长期保留
-```
+**已完成：**
+- 创建 `KNOWLEDGE_GOVERNANCE.md`，定义：
+  - `source_type` 边界与生命周期
+  - pack ID 命名规则
+  - 项目资料、可复用 pack、翻译资料、浏览器资料、源码索引、临时资料
+    的归类原则
+  - 默认包含 / 排除的文件清单
+  - 临时内容不得自动升级为永久资料的规则
+  - 写入边界（MCP 只读，写操作通过 CLI / HTTP token）
+- 更新 `README.md`：
+  - 修正 MCP 实现描述（FastMCP → low-level `mcp.server.Server`）
+  - 新增 Knowledge Governance 章节与 `source_type` 速查表
+- 更新 `PROJECT_STATUS.md` 记录 OPS.2 进度与验证结果
+- 将 `local-llm-pipeline` 文档作为 `private_project` 入库：132 个 `.md`
+  文件，1860 chunks
+- 将 `local-translator-agent` 文档作为 `private_project` 入库：79 个
+  `.md` 文件，1024 chunks
+- 验证 `rag health`：7 packs / 4920 chunks，后端均为真实模型
+- 验证固定评估查询：项目阶段、pack 生命周期、MCP 只读、跨项目检索
+  均返回正确 pack
+- 提交 OPS.2 commit
 
-**规则：**
-1. 项目文档入 `private_project`
-2. 可复用教程、框架资料、方法论入 `pack`
-3. 翻译术语、译法、用户修正入 `translator_pack`
-4. 网页内容默认只做 temporary context，不自动永久入库
-5. 源码不全量入库，先做 source code indexing preflight
-6. AI 不能通过 MCP 写入资料库
-7. 写操作只能通过 CLI / HTTP token / 人工确认
-
-**验收标准：**
-- README 记录资料分类
-- PROJECT_STATUS 记录治理规则
-- MCP_INTEGRATION 记录只读边界
-- 每类资料都有推荐 pack_id / source_type 规则
-
-### OPS.3：真实工作流嵌入
+### OPS.3：真实工作流嵌入 ← NEXT
 
 **目标：** 让 local-rag-core 开始真正影响日常开发。
 
@@ -372,8 +369,8 @@ __pycache__/
 ```text
 OPS.0 状态收敛与发布基线          ✅ DONE (2026-06-15, commit c3f96dc)
 OPS.1 Claude Code / Codex / Gemini 运行时验收  ✅ DONE (2026-06-16, commit 待填)
-OPS.2 知识治理与资料分类          ← NEXT
-OPS.3 真实开发工作流 dogfood
+OPS.2 知识治理与资料分类          ✅ DONE (2026-06-16)
+OPS.3 真实开发工作流 dogfood      ← NEXT
 OPS.4 翻译器真实运行时接入
 OPS.5 浏览器插件接入预检
 OPS.6 源码索引预检

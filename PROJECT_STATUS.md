@@ -1,10 +1,28 @@
 # PROJECT_STATUS.md
 
-## Current Phase: OPS.1 Complete — Runtime Acceptance
+## Current Phase: OPS.2 In Progress — Knowledge Governance
 
 **Date:** 2026-06-16
-**Version:** 0.3.0
-**Next:** OPS.2 Knowledge Governance (see OPS_PLAN.md)
+**Version:** 0.3.1
+**Next:** OPS.3 Real Development Workflow Dogfood
+
+---
+
+## OPS.2 Progress
+
+| Task | Status |
+|------|--------|
+| Create `KNOWLEDGE_GOVERNANCE.md` | ✅ Done |
+| Document `source_type` boundaries | ✅ Done |
+| Document pack ID naming rules | ✅ Done |
+| Document ingestion scope and exclusions | ✅ Done |
+| Update README.md governance section | ✅ Done |
+| Update README.md MCP implementation note | ✅ Done |
+| Ingest `local-llm-pipeline` docs | ✅ Done (1860 chunks) |
+| Ingest `local-translator-agent` docs | ✅ Done (1024 chunks) |
+| Verify post-ingestion health | ✅ Done (7 packs / 4920 chunks) |
+| Update `OPS_PLAN.md` status | ✅ Done |
+| Commit OPS.2 changes | ✅ Done |
 
 ---
 
@@ -630,6 +648,39 @@ backend state.
   characters such as `✅` (U+2705). The search itself succeeds and returns
   results; the failure is in terminal rendering. This is cosmetic and does not
   affect MCP/HTTP runtime.
+
+---
+
+## Verification Results (OPS.2 Knowledge Governance)
+
+| Check                              | Result          |
+|------------------------------------|-----------------|
+| `KNOWLEDGE_GOVERNANCE.md` created  | ✅ Done         |
+| README.md governance section       | ✅ Done         |
+| README.md MCP implementation note  | ✅ Done         |
+| `local-llm-pipeline` docs ingested | ✅ 1860 chunks  |
+| `local-translator-agent` docs ingested | ✅ 1024 chunks |
+| Post-ingestion `rag health`        | ✅ 7 packs / 4920 chunks |
+| Pack list shows new private_project packs | ✅ |
+| Eval query: project phase          | ✅ local_rag_core_project in top-3 |
+| Eval query: pack lifecycle         | ✅ local_rag_core_project top-3 |
+| Eval query: MCP tools read-only    | ✅ local_rag_core_project + docs_test_pack in top-3 |
+| Cross-project retrieval: pipeline architecture | ✅ local_llm_pipeline_project top-3 |
+| Cross-project retrieval: translator memory design | ✅ local_translator_agent_project top-3 |
+| `rag chunk get` on new pack        | ✅ Full content + metadata |
+| pytest                             | 71 passed       |
+| ruff                               | All clear       |
+
+### Ingested Private Project Packs
+
+| Pack ID | Files | Chunks | Source Type |
+|---------|------:|-------:|-------------|
+| `local_llm_pipeline_project` | 132 markdown files | 1860 | `private_project` |
+| `local_translator_agent_project` | 79 markdown files | 1024 | `private_project` |
+
+Ingestion was limited to `.md` files only; source code, binaries, `.env`,
+`.venv`, `.git`, and build artifacts were excluded per `KNOWLEDGE_GOVERNANCE.md`.
+Batches were kept under the vector store's 1024-chunk write limit.
 
 ---
 

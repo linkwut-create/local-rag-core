@@ -21,7 +21,7 @@ Headless local knowledge library and RAG substrate. It is designed to act as a s
 - **Python**: `>=3.10`
 - **SQLite / FTS5**: Relational registries, metadata index, and BM25 full-text search.
 - **Zvec**: Embedded in-process vector database for semantic indexing.
-- **FastMCP**: Declarative Model Context Protocol server.
+- **MCP**: Low-level `mcp.server.Server` stdio server; read-only by design.
 - **FastAPI & Uvicorn**: High-performance HTTP microservice.
 - **Typer**: Type-safe CLI builder.
 
@@ -283,7 +283,58 @@ approved.
 
 ---
 
-## 8. Verification & Testing Commands
+## 8. Knowledge Governance
+
+Long-term use of `local-rag-core` depends on clear boundaries between different
+kinds of knowledge. See [`KNOWLEDGE_GOVERNANCE.md`](./KNOWLEDGE_GOVERNANCE.md) for
+the full policy. The summary below describes the source types and basic rules.
+
+### Source Types
+
+| `source_type` | Purpose | Example Content |
+|---------------|---------|-----------------|
+| `private_project` | Documentation of an active project you maintain. | `README.md`, `CLAUDE.md`, `PROJECT_STATUS.md`, `CHANGELOG.md`, `docs/**/*.md` |
+| `pack` | Reusable, shareable documentation package. | Tutorials, framework guides, methodology docs |
+| `translator_pack` | Translation terminology, profiles, and history. | Glossaries, profiles, translation memory |
+| `browser_saved` | Web pages explicitly saved by the user. | Curated web articles, reference pages |
+| `browser_context` | Temporary context from the current web page. | Current page summary, used once and discarded |
+| `source_code_index` | Indexed source code (disabled by default). | `src/**/*.py` only when explicitly enabled |
+| `scratch` | Temporary experimental material. | Drafts, quick tests, one-off notes |
+
+### Pack ID Conventions
+
+- Active project docs: `<project_name>_project`
+  - Example: `local_rag_core_project`, `local_llm_pipeline_project`
+- Reusable doc package: `<topic>_pack`
+  - Example: `fastapi_docs_pack`
+- Translation assets: `translator_pack`
+- Saved web pages: `browser_saved`
+
+### Ingestion Rules
+
+1. **Project docs** go into `private_project`.
+2. **Reusable tutorials / frameworks** go into `pack`.
+3. **Translation assets** go into `translator_pack`.
+4. **Web pages** are temporary by default; manual save is required for
+   `browser_saved`.
+5. **Source code is not ingested by default.** Full source indexing is reserved
+   for a future `source_code_index` scope with strict filters.
+6. **MCP tools are read-only.** Ingestion, export, import, delete, and reindex
+   must use the CLI or authenticated HTTP API.
+
+### Exclusions
+
+The scanner ignores:
+
+- `.git/`, `.venv/`, `venv/`, `__pycache__/`
+- `node_modules/`, `dist/`, `build/`
+- `storage/`, `data/packs/`
+- `.env`, `.pem`, `.key`, `.log`
+- Large binaries and generated lock files unless explicitly required
+
+---
+
+## 9. Verification & Testing Commands
 
 To run basic checks, test suites, and inspect RAG health:
 
