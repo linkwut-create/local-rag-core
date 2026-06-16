@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.3.4 — 2026-06-16 (OPS.4 Translator Runtime Integration)
+
+- **OPS.4 translator real runtime integration.** `local-translator-agent` now
+  queries `local-rag-core` via its read-only HTTP API before translating.
+- Added translator-side `services/local_rag_client.py` with
+  `is_local_rag_available`, `search_local_rag`, and `format_local_rag_context`.
+- Configurable via environment variables: `LOCAL_RAG_BASE_URL`,
+  `LOCAL_RAG_ENABLED`, `LOCAL_RAG_PACKS`, `LOCAL_RAG_TIMEOUT_SECONDS`;
+  defaults target `translator_pack` and `local_translator_agent_project`.
+- Injected local-rag terminology/reference context into all translation paths:
+  `/translate` (normal + precise), `/translate/followup`, `/explain`,
+  `/session/{session_id}/explain-selection`, `/refine_translate`, and subtitle
+  workflows (job start/resume, segment retranslate, batch term retranslate).
+- Failures are swallowed: if `local-rag-core` is unreachable or returns errors,
+  translation continues with the existing DB terminology / TM context.
+- Debug logging records `chunk_id`, `pack_id`, `source_path`, and `score` for
+  every local-rag hit.
+- Added `tests/test_local_rag_client.py`: 13 tests covering availability,
+  search, formatting, disabled state, empty query, HTTP error, connection error,
+  and augmentation behavior.
+- Fixed a pre-existing `migrate_tm` ordering bug: the `project_id` index on
+  `term_conflict` is now created after the column is added, eliminating the
+  import-time traceback on older `history.db` schemas.
+- Ensured batch subtitle term retranslation explicitly injects the requested
+  terms into the prompt.
+- Translator validation: 30 targeted tests pass; new integration tests pass.
+
 ## 0.3.3 — 2026-06-16 (OPS.3 Dogfood: Eval Query Set + Router Fix)
 
 - **OPS.3 real development workflow dogfood, task #3.** Established a fixed

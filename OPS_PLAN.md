@@ -187,7 +187,7 @@ Retrieved context:
 - 任务计划引用检索结果
 - 任务结束后记录是否检索有效
 
-### OPS.4：翻译器真实接入
+### OPS.4：翻译器真实接入 ✅ DONE (2026-06-16)
 
 **目标：** 让 local-translator-agent 在翻译前查询 translator_pack。
 
@@ -197,6 +197,24 @@ GET /health
 POST /search
 GET /chunks/{chunk_id}
 ```
+
+**实现内容：**
+- 新增 `services/local_rag_client.py`：只读 HTTP 客户端，封装
+  `is_local_rag_available`、`search_local_rag`、`format_local_rag_context`。
+- 环境变量：`LOCAL_RAG_BASE_URL`、`LOCAL_RAG_ENABLED`、`LOCAL_RAG_PACKS`、
+  `LOCAL_RAG_TIMEOUT_SECONDS`；默认查询 `translator_pack` 与
+  `local_translator_agent_project`。
+- 在 `app.py` 中于以下路径注入 local-rag 上下文：
+  - `/translate`（普通 / precise）
+  - `/translate/followup`
+  - `/explain`
+  - `/session/{session_id}/explain-selection`
+  - `/refine_translate`
+  - 字幕翻译（job 启动 / resume / segment retranslate / batch term retranslate）
+- 失败策略：任何异常或非 200 响应都返回空结果，不阻塞翻译流程。
+- Debug 日志：每条 hit 记录 `chunk_id`、`pack_id`、`source_path`、`score`。
+- 测试：`tests/test_local_rag_client.py` 覆盖可用性、检索、格式化、禁用、
+  空查询、HTTP 错误、连接错误以及 augmentation 行为；13 passed。
 
 **应用场景：**
 1. 术语统一
@@ -216,13 +234,13 @@ embedding backend fallback
 ```
 
 **验收标准：**
-- 翻译器新增 local-rag client
-- 翻译 prompt 可注入术语上下文
-- local-rag-core 不可用时翻译器不崩溃
-- debug log 记录 chunk_id / pack_id / source_path
-- 测试覆盖 graceful fallback
+- 翻译器新增 local-rag client ✅
+- 翻译 prompt 可注入术语上下文 ✅
+- local-rag-core 不可用时翻译器不崩溃 ✅
+- debug log 记录 chunk_id / pack_id / source_path ✅
+- 测试覆盖 graceful fallback ✅
 
-### OPS.5：浏览器插件接入预检
+### OPS.5：浏览器插件接入预检 ← NEXT
 
 **目标：** 让浏览器插件能查询 local-rag-core，但不允许自动污染长期知识库。
 
@@ -371,8 +389,8 @@ OPS.0 状态收敛与发布基线          ✅ DONE (2026-06-15, commit c3f96dc)
 OPS.1 Claude Code / Codex / Gemini 运行时验收  ✅ DONE (2026-06-16, commit 7440c81)
 OPS.2 知识治理与资料分类          ✅ DONE (2026-06-16, commit f82bc90)
 OPS.3 真实开发工作流 dogfood      ✅ DONE (2026-06-16, dogfood #3 commit 1922786)
-OPS.4 翻译器真实运行时接入        ← NEXT
-OPS.5 浏览器插件接入预检
+OPS.4 翻译器真实运行时接入        ✅ DONE (2026-06-16)
+OPS.5 浏览器插件接入预检          ← NEXT
 OPS.6 源码索引预检
 OPS.7 检索质量评估集
 OPS.8 备份、恢复、迁移

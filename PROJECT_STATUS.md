@@ -1,10 +1,23 @@
 # PROJECT_STATUS.md
 
-## Current Phase: OPS.3 In Progress — Real Development Workflow Dogfood
+## Current Phase: OPS.4 Complete — Real Translator Runtime Integration
 
 **Date:** 2026-06-16
-**Version:** 0.3.3
-**Next:** OPS.4 Real Translator Runtime Integration
+**Version:** 0.3.4
+**Next:** OPS.5 Browser Extension Pre-Check
+
+---
+
+## OPS.4 Progress
+
+| Task | Status |
+|------|--------|
+| Translator-side read-only HTTP client for local-rag-core | ✅ Done |
+| Augment translation prompts with local-rag terminology context | ✅ Done |
+| Graceful fallback when local-rag-core is unavailable | ✅ Done |
+| Debug logging of chunk_id / pack_id / source_path | ✅ Done |
+| Test coverage for client and augmentation | ✅ Done |
+| Update OPS_PLAN.md / PROJECT_STATUS.md / CHANGELOG.md | ✅ Done |
 
 ---
 
@@ -59,6 +72,10 @@ See [Verification Results (OPS.2 Knowledge Governance)](#verification-results-op
 - Security: path traversal rejection, unsafe pack ID rejection, sensitive file exclusions
 - CI workflow (GitHub Actions)
 - 72 tests passing, ruff clean
+- **Runtime integration:** `local-translator-agent` now queries `translator_pack` and
+  `local_translator_agent_project` via the read-only HTTP API before translating,
+  injecting retrieved terminology/reference translations into prompts; falls back
+  silently when local-rag-core is unavailable
 
 ### What Is Mock/Fallback
 - **Embedding**: ✅ Real bge-m3, mock available via `LOCAL_RAG_EMBEDDING_BACKEND=mock`
