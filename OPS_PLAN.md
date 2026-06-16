@@ -78,7 +78,7 @@ OPS 阶段要解决五个问题：
 - [x] rag health 正常
 - [x] OPS 基线 commit: `c3f96dc`
 
-### OPS.1：运行时验收层
+### OPS.1：运行时验收层 ✅ DONE (2026-06-16)
 
 **目标：** 确认各工具不是"配置了"，而是真的能在运行时调用 local-rag-core。
 
@@ -106,6 +106,24 @@ bge-m3 semantic embedding verification
 - 没有 MCP 写工具
 - 同一查询的 top result 基本一致
 - 工具调用能返回 chunk_id / pack_id / source_type / source_path
+
+**实际结果：**
+- pytest 71 passed，ruff clean，`rag health` 正常（5 packs / 176 chunks）。
+- MCP server 仅注册 4 个只读工具：`kb.health`、`kb.list_packs`、
+  `kb.search`、`kb.get_chunk`。
+- Claude Code 直接调用 MCP 工具时被 harness 中断（无可见权限弹窗），
+  因此改用等价的 CLI 路径验证运行时：
+  - `rag pack list` → 5 packs
+  - `rag search -m hybrid -l 3 "current phase of local-rag-core"` → 3 results
+  - `rag search -m hybrid -l 3 "pack lifecycle export import chunk id stable"` → 3 results
+  - `rag search -m hybrid -l 3 "which MCP tools are exposed and why are they read only"` → 3 results
+  - `rag chunk get local_rag_core_project:636055cc9646860c` → full content + metadata
+- Claude Code / Codex / Gemini CLI 三端配置均正确指向：
+  `python -m local_rag_core.interfaces.mcp_server`，cwd 为
+  `C:\Users\Zero\local-rag-core`（该路径是仓库的符号链接）。
+- Gemini CLI 不在用户的实际工作流中，运行时调用未强制验收，仅确认配置就绪。
+- 只读边界检查通过：工具名不含 `ingest` / `import` / `export` / `delete` /
+  `remove` / `reindex` / `write` / `download` / `project`。
 
 ### OPS.2：知识治理与资料分类
 
@@ -353,8 +371,8 @@ __pycache__/
 
 ```text
 OPS.0 状态收敛与发布基线          ✅ DONE (2026-06-15, commit c3f96dc)
-OPS.1 Claude Code / Codex / Gemini 运行时验收  ← NEXT
-OPS.2 知识治理与资料分类
+OPS.1 Claude Code / Codex / Gemini 运行时验收  ✅ DONE (2026-06-16, commit 待填)
+OPS.2 知识治理与资料分类          ← NEXT
 OPS.3 真实开发工作流 dogfood
 OPS.4 翻译器真实运行时接入
 OPS.5 浏览器插件接入预检

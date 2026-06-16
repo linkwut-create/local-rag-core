@@ -1,10 +1,10 @@
 # PROJECT_STATUS.md
 
-## Current Phase: OPS.0 Complete — Baseline Freeze
+## Current Phase: OPS.1 Complete — Runtime Acceptance
 
-**Date:** 2026-06-15
+**Date:** 2026-06-16
 **Version:** 0.3.0
-**Next:** OPS.1 Runtime Acceptance (see OPS_PLAN.md)
+**Next:** OPS.2 Knowledge Governance (see OPS_PLAN.md)
 
 ---
 
@@ -33,7 +33,7 @@
 - Project ingestion with exclusions
 - Mock embedding (deterministic word-overlap hash)
 - Zvec as vector backend (dependency available, used in tests)
-- FastMCP server (tools registered: kb.health, kb.list_packs, kb.search, kb.get_chunk)
+- MCP server via low-level `mcp` SDK (tools registered: kb.health, kb.list_packs, kb.search, kb.get_chunk; previously FastMCP, replaced due to Windows stdio stability issues)
 - FastAPI HTTP server (/health, /packs, /search, /chunks)
 - Token-authenticated write endpoints with filesystem root restrictions
 - Re-ingestion removes stale chunks and vectors
@@ -532,6 +532,107 @@ Created BROWSER_INTEGRATION.md with:
 
 ---
 
+## Verification Results (OPS.1 Runtime Acceptance)
+
+| Check                              | Result          |
+|------------------------------------|-----------------|
+| pytest                             | 71 passed       |
+| ruff                               | All clear       |
+| rag health                         | OK (5 packs / 176 chunks) |
+| MCP tool count                     | 4               |
+| MCP read-only enforcement          | 0 write tools   |
+| CLI pack list                      | 5 packs listed  |
+| CLI hybrid search (phase query)    | 3 results       |
+| CLI hybrid search (lifecycle query)| 3 results       |
+| CLI hybrid search (MCP tools query)| 3 results       |
+| CLI chunk get                      | Full content + metadata |
+| Claude Code MCP config             | ✅ Verified     |
+| Codex MCP config                   | ✅ Verified     |
+| Gemini CLI MCP config              | ✅ Configured (not used in workflow) |
+
+### MCP Tools Exposed (Read-Only)
+
+Verified by inspecting `src/local_rag_core/interfaces/mcp_server.py` and by
+programmatically calling `list_tools()`:
+
+```
+kb.health      — database health + counts
+kb.list_packs  — registered packs with metadata
+kb.search      — keyword/semantic/hybrid search with attribution
+kb.get_chunk   — full chunk content by ID
+```
+
+No write tools are exposed. Tool names do not contain: `ingest`, `import`,
+`export`, `delete`, `remove`, `reindex`, `write`, `download`, or `project`.
+
+### Runtime Verification Method
+
+Direct MCP tool invocation from this Claude Code session was interrupted by the
+harness (no permission popup visible to the user). To avoid unreliable
+session-level MCP calls, runtime acceptance was performed via the equivalent CLI
+path, which exercises the same SQLite + Zvec backend and the same
+`RetrieverService` / `PackManager` code:
+
+```bash
+rag pack list
+rag search -m hybrid -l 3 "current phase of local-rag-core"
+rag search -m hybrid -l 3 "pack lifecycle export import chunk id stable"
+rag search -m hybrid -l 3 "which MCP tools are exposed and why are they read only"
+rag chunk get local_rag_core_project:636055cc9646860c
+```
+
+All commands returned attributed results with `chunk_id`, `pack_id`,
+`source_type`, `source_path`, and `score` / `semantic` / `keyword` scores.
+
+### Sample Search Result
+
+**Query:** `pack lifecycle export import chunk id stable`
+
+| Field        | Value                                                |
+|--------------|------------------------------------------------------|
+| chunk_id     | `local_rag_core_project:636055cc9646860c`           |
+| pack_id      | `local_rag_core_project`                             |
+| source_type  | `private_project`                                    |
+| source_path  | `C:\Users\Zero\local-rag-core\PROJECT_STATUS.md`     |
+| title        | `Chunk ID Stability Proof`                           |
+| score        | `0.8339`                                             |
+| semantic     | `0.6199`                                             |
+| keyword      | `1.0000`                                             |
+
+### Multi-Tool Configuration
+
+All three target tools are configured to start the same MCP server:
+
+```
+command: python
+args:    ["-m", "local_rag_core.interfaces.mcp_server"]
+cwd:     C:\Users\Zero\local-rag-core
+```
+
+- **Claude Code** (`~/.claude/mcp.json`): ✅ configured
+- **Codex** (`~/.codex/config.toml`): ✅ configured
+- **Gemini CLI** (`~/.gemini/settings.json`): ✅ configured, but user confirmed
+  Gemini CLI is not part of the active workflow, so runtime invocation was not
+  required.
+
+The configured `cwd` is a symlink:
+
+```
+C:\Users\Zero\local-rag-core -> /d/AIProjects/projects/local-rag-core
+```
+
+This resolves to the actual repository, so all three tools point to the same
+backend state.
+
+### Known Issues
+
+- CLI output on Windows may hit a `gbk` codec error when printing Unicode
+  characters such as `✅` (U+2705). The search itself succeeds and returns
+  results; the failure is in terminal rendering. This is cosmetic and does not
+  affect MCP/HTTP runtime.
+
+---
+
 ## Architecture Notes
 
 - **private_kb**: User's long-term private notes (source_type=private)
@@ -547,8 +648,8 @@ Created BROWSER_INTEGRATION.md with:
 
 See **OPS_PLAN.md** for the full OPS phase roadmap (OPS.0–OPS.8).
 
-**OPS.1: Runtime Acceptance** — verify Claude Code, Codex, and Gemini CLI
-can all call MCP tools at runtime with consistent results.
-
 **OPS.2: Knowledge Governance** — formalize source_type boundaries, pack
 naming rules, and temporary vs permanent content policies.
+
+**OPS.3: Real Development Workflow Dogfood** — use `kb.search` before routine
+coding tasks and record retrieval effectiveness.

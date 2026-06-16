@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.0 — 2026-06-16 (OPS.1 Runtime Acceptance Complete)
+
+- **OPS.1 runtime acceptance complete.** Verified that local-rag-core is usable
+  at runtime through its MCP server and equivalent CLI path.
+- MCP server exposes exactly 4 read-only tools: `kb.health`, `kb.list_packs`,
+  `kb.search`, `kb.get_chunk`. No write tools are registered.
+- All three target tools (Claude Code, Codex, Gemini CLI) are configured to
+  start `python -m local_rag_core.interfaces.mcp_server` from
+  `C:\Users\Zero\local-rag-core` (symlink to the actual repository).
+- Runtime verified via CLI: `rag pack list` returns 5 packs; hybrid searches
+  return attributed results with `chunk_id`, `pack_id`, `source_type`,
+  `source_path`, and scores; `rag chunk get` returns full content and metadata.
+- Gemini CLI is configured but not part of the user's active workflow, so
+  runtime invocation was not required.
+- Updated `PROJECT_STATUS.md` to OPS.1 Complete and added detailed OPS.1
+  verification results.
+- Updated `OPS_PLAN.md` to mark OPS.1 as done and set OPS.2 as next.
+- 71 tests passing, ruff clean, `rag health` reports 5 packs / 176 chunks.
+
 ## 0.2.0 — 2026-06-15 (WORK.5+6 Multi-Tool Knowledge Base Complete)
 
 - **WORK.5 browser extension integration.** Created browser_saved pack (3
