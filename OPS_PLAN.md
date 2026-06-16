@@ -368,9 +368,9 @@ __pycache__/
 
 ```text
 OPS.0 状态收敛与发布基线          ✅ DONE (2026-06-15, commit c3f96dc)
-OPS.1 Claude Code / Codex / Gemini 运行时验收  ✅ DONE (2026-06-16, commit 待填)
-OPS.2 知识治理与资料分类          ✅ DONE (2026-06-16)
-OPS.3 真实开发工作流 dogfood      ← NEXT
+OPS.1 Claude Code / Codex / Gemini 运行时验收  ✅ DONE (2026-06-16, commit 7440c81)
+OPS.2 知识治理与资料分类          ✅ DONE (2026-06-16, commit f82bc90)
+OPS.3 真实开发工作流 dogfood      ✅ IN PROGRESS (2026-06-16)
 OPS.4 翻译器真实运行时接入
 OPS.5 浏览器插件接入预检
 OPS.6 源码索引预检

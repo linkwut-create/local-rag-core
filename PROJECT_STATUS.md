@@ -1,28 +1,31 @@
 # PROJECT_STATUS.md
 
-## Current Phase: OPS.2 In Progress — Knowledge Governance
+## Current Phase: OPS.3 In Progress — Real Development Workflow Dogfood
 
 **Date:** 2026-06-16
 **Version:** 0.3.1
-**Next:** OPS.3 Real Development Workflow Dogfood
+**Next:** OPS.4 Real Translator Runtime Integration
 
 ---
 
-## OPS.2 Progress
+## OPS.3 Progress
 
 | Task | Status |
 |------|--------|
-| Create `KNOWLEDGE_GOVERNANCE.md` | ✅ Done |
-| Document `source_type` boundaries | ✅ Done |
-| Document pack ID naming rules | ✅ Done |
-| Document ingestion scope and exclusions | ✅ Done |
-| Update README.md governance section | ✅ Done |
-| Update README.md MCP implementation note | ✅ Done |
-| Ingest `local-llm-pipeline` docs | ✅ Done (1860 chunks) |
-| Ingest `local-translator-agent` docs | ✅ Done (1024 chunks) |
-| Verify post-ingestion health | ✅ Done (7 packs / 4920 chunks) |
-| Update `OPS_PLAN.md` status | ✅ Done |
-| Commit OPS.2 changes | ✅ Done |
+| Transition phase marker in PROJECT_STATUS.md | ✅ Done |
+| Transition phase marker in OPS_PLAN.md | In Progress |
+| Define first dogfood task | In Progress |
+| Run `kb.search` before task planning | Pending |
+| Execute task with retrieval-informed plan | Pending |
+| Record retrieval effectiveness | Pending |
+| Complete ≥3 real dogfood tasks | Pending |
+| Update dogfood lessons learned | Pending |
+
+---
+
+## OPS.2 Verification (Complete)
+
+See [Verification Results (OPS.2 Knowledge Governance)](#verification-results-ops2-knowledge-governance) below for the full record.
 
 ---
 

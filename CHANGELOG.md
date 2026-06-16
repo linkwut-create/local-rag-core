@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.3.1 — 2026-06-16 (OPS.2 Knowledge Governance Complete)
+
+- **OPS.2 knowledge governance complete.** Established long-term rules for
+  organizing, ingesting, and maintaining content in `local-rag-core`.
+- Added `KNOWLEDGE_GOVERNANCE.md` defining `source_type` boundaries, pack ID
+  naming rules, ingestion scope/exclusions, temporary vs permanent policies,
+  write boundaries (MCP read-only, writes via CLI/HTTP token), maintenance
+  procedures, current pack registry, and an ingestion checklist.
+- Updated `README.md` with a Knowledge Governance section and corrected the
+  MCP implementation note (low-level `mcp.server.Server`, read-only by design).
+- Ingested `local-llm-pipeline` documentation as
+  `local_llm_pipeline_project` (`private_project`): 132 markdown files,
+  1,860 chunks.
+- Ingested `local-translator-agent` documentation as
+  `local_translator_agent_project` (`private_project`): 79 markdown files,
+  1,024 chunks.
+- Ingestion was limited to `.md` files; source code, binaries, `.env`, `.venv`,
+  `.git`, and build artifacts were excluded per governance rules.
+- Verified post-ingestion health: 7 registered packs, 4,920 indexed chunks,
+  real `bge-m3` embedding, `zvec` vector store, and `BGE-Reranker` backend.
+- Fixed eval queries continue to return correct attribution:
+  `chunk_id`, `pack_id`, `source_type`, `source_path`, and scores.
+- `PROJECT_STATUS.md` and `OPS_PLAN.md` updated; OPS.2 marked done and OPS.3
+  set as the next phase.
+- 71 tests passing, ruff clean.
+
 ## 0.3.0 — 2026-06-16 (OPS.1 Runtime Acceptance Complete)
 
 - **OPS.1 runtime acceptance complete.** Verified that local-rag-core is usable
