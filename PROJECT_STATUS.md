@@ -13,13 +13,11 @@
 | Task | Status |
 |------|--------|
 | Transition phase marker in PROJECT_STATUS.md | ✅ Done |
-| Transition phase marker in OPS_PLAN.md | In Progress |
-| Define first dogfood task | In Progress |
-| Run `kb.search` before task planning | Pending |
-| Execute task with retrieval-informed plan | Pending |
-| Record retrieval effectiveness | Pending |
-| Complete ≥3 real dogfood tasks | Pending |
-| Update dogfood lessons learned | Pending |
+| Transition phase marker in OPS_PLAN.md | ✅ Done |
+| Dogfood task #1: v0.3.1 changelog via `kb.search` | ✅ Done |
+| Dogfood task #2: fix `--packs` scope filter | ✅ Done |
+| Complete ≥3 real dogfood tasks | 🔄 In Progress (2/3 done) |
+| Update dogfood lessons learned | 🔄 In Progress |
 
 ---
 
@@ -60,7 +58,7 @@ See [Verification Results (OPS.2 Knowledge Governance)](#verification-results-op
 - Re-ingestion removes stale chunks and vectors
 - Security: path traversal rejection, unsafe pack ID rejection, sensitive file exclusions
 - CI workflow (GitHub Actions)
-- 71 tests passing, ruff clean
+- 72 tests passing, ruff clean
 
 ### What Is Mock/Fallback
 - **Embedding**: ✅ Real bge-m3, mock available via `LOCAL_RAG_EMBEDDING_BACKEND=mock`
@@ -684,6 +682,66 @@ backend state.
 Ingestion was limited to `.md` files only; source code, binaries, `.env`,
 `.venv`, `.git`, and build artifacts were excluded per `KNOWLEDGE_GOVERNANCE.md`.
 Batches were kept under the vector store's 1024-chunk write limit.
+
+---
+
+## OPS.3 Dogfood Tasks
+
+### Dogfood #1: v0.3.1 Changelog via `kb.search`
+
+**Goal:** Use retrieved project context to write the OPS.2 completion changelog.
+
+**Retrieval:**
+- `rag search "OPS.2 knowledge governance scope packs ingestion"` → top results
+  from `KNOWLEDGE_GOVERNANCE.md`, `README.md`, and `OPS_PLAN.md`.
+- `rag search "local-llm-pipeline local-translator-agent ingestion counts"` →
+  confirmed 1,860 and 1,024 chunks.
+
+**Outcome:** CHANGELOG.md `0.3.1` entry written with accurate counts, pack IDs,
+and verification results. Retrieval avoided re-reading all staging scripts.
+
+**Effectiveness:** High — the search returned the exact governance doc and
+ingestion stats needed.
+
+### Dogfood #2: Fix `--packs` Scope Filter
+
+**Goal:** Investigate why `rag search "..." --packs local_rag_core_project` was
+returning results from `local_translator_agent_project`.
+
+**Retrieval:**
+- `rag search "scope_packs RetrieverService filter" --packs local_rag_core_project`
+  returned the relevant `docs/plans/2026-06-14-query-routing-pack-selection.md`
+  chunk, confirming where `scope_packs` is threaded.
+- Read `src/local_rag_core/retrieve/hybrid.py`, `semantic.py`, `db/fts.py`, and
+  `interfaces/cli.py` to trace the filter logic.
+
+**Root cause:** `scope_private=True` (the default) was expanding the search to
+all `private` and `private_project` packs whenever an explicit `scope_packs` list
+was supplied. This made `--packs <one_project>` behave like "this project plus
+all other private projects" instead of "only this project (plus user private
+notes)".
+
+**Fix:**
+- `src/local_rag_core/db/fts.py`: When `scope_packs` is explicit, only include
+  user private notes (`source_type='private'`) automatically; unlisted
+  `private_project` packs are excluded. Blanket private exclusion now only
+  applies when no explicit scope is given.
+- `src/local_rag_core/retrieve/semantic.py`: Same narrowing for vector search
+  candidate resolution and SQL post-filtering.
+- `tests/test_hybrid_search.py`: Added
+  `test_explicit_scope_excludes_unlisted_private_project` covering semantic,
+  keyword, and `--no-private` explicit-pack cases.
+
+**Verification:**
+- `pytest` → 72 passed (was 71).
+- `ruff check .` → clean.
+- `rag search "MCP tools read only" --packs local_rag_core_project` → returns
+  only `local_rag_core_project` chunks.
+- `rag search "MCP tools read only" --packs local_rag_core_project --no-private`
+  → still returns the listed project, excluding user private notes.
+
+**Effectiveness:** High — the bug was found by dogfooding the CLI scope flag
+and fixed without breaking existing `--no-private` behavior.
 
 ---
 

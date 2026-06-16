@@ -117,20 +117,25 @@ def search_keyword(
     params = [fts_query]
     conditions = []
     
-    # Exclude private and private_project source types if scope_private is False
-    if not scope_private:
+    # Exclude private and private_project source types only when no explicit
+    # pack scope is supplied and private content is disabled. If the user
+    # explicitly lists a pack (even a private_project), it should be honored.
+    if scope_packs is None and not scope_private:
         conditions.append("c.source_type NOT IN ('private', 'private_project')")
-        
-    # Apply pack scope filters
+
+    # Apply pack scope filters.
+    # When an explicit pack scope is given, private_project packs are treated
+    # like any other pack (only included if listed). User-private notes
+    # (source_type='private') are still included when scope_private is True.
     if scope_packs is not None:
         if len(scope_packs) == 0:
             if not scope_private:
                 return []
-            conditions.append("c.source_type IN ('private', 'private_project')")
+            conditions.append("c.source_type = 'private'")
         else:
             placeholders = ",".join("?" for _ in scope_packs)
             if scope_private:
-                conditions.append(f"(c.source_type IN ('private', 'private_project') OR c.pack_id IN ({placeholders}))")
+                conditions.append(f"(c.source_type = 'private' OR c.pack_id IN ({placeholders}))")
             else:
                 conditions.append(f"c.pack_id IN ({placeholders})")
             params.extend(scope_packs)

@@ -229,3 +229,60 @@ def test_empty_semantic_pack_scope_with_private_disabled_returns_nothing(
         )
         == []
     )
+
+
+def test_explicit_scope_excludes_unlisted_private_project(
+    temp_db_path, temp_dir
+):
+    """When scope_packs is explicit, private_project packs behave like packs:
+    only listed project packs are included; other projects are excluded.
+    User-private notes (source_type='private') are still included when
+    scope_private is True.
+    """
+    manager = PackManager(temp_db_path)
+    documents = [
+        ("target_project", "private_project", "target project documentation"),
+        ("other_project", "private_project", "other project documentation"),
+        ("private_notes", "private", "private user notes"),
+    ]
+    for pack_id, source_type, text in documents:
+        path = temp_dir / f"{pack_id}.txt"
+        path.write_text(text, encoding="utf-8")
+        manager.ingest_path(path, pack_id, source_type)
+
+    retriever = RetrieverService(db_path=temp_db_path)
+
+    # Semantic search scoped to one project should not include the other project.
+    sem_results = retriever.search(
+        "project documentation",
+        mode="semantic",
+        scope_private=True,
+        scope_packs=["target_project"],
+        limit=10,
+    )
+    pack_ids = {r.pack_id for r in sem_results}
+    assert "target_project" in pack_ids
+    assert "other_project" not in pack_ids
+    assert "private_notes" in pack_ids
+
+    # Keyword search with the same scope excludes the unlisted project.
+    kw_results = search_keyword(
+        temp_db_path,
+        "project documentation",
+        scope_private=True,
+        scope_packs=["target_project"],
+        limit=10,
+    )
+    kw_pack_ids = {r.pack_id for r in kw_results}
+    assert "target_project" in kw_pack_ids
+    assert "other_project" not in kw_pack_ids
+
+    # With scope_private=False, only the explicitly listed pack is included.
+    exclusive_results = retriever.search(
+        "project documentation",
+        mode="semantic",
+        scope_private=False,
+        scope_packs=["target_project"],
+        limit=10,
+    )
+    assert {r.pack_id for r in exclusive_results} == {"target_project"}

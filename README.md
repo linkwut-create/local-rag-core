@@ -103,7 +103,13 @@ rag-project /path/to/my-code --project my-app-id
 ```bash
 rag search "how to handle background tasks" --limit 5 --mode hybrid --rerank bge
 ```
-*Note: If no pack scope is specified, the retrieval engine automatically routes the query to relevant packs based on metadata match (using keyword and semantic similarity) to optimize relevance and performance.*
+*Notes on scope:*
+- If no `--packs` scope is given, the engine searches all enabled packs.
+- `--packs pack1,pack2` restricts results to those packs plus any user private
+  notes (`source_type='private'`); other `private_project` packs are not
+  automatically included.
+- Add `--no-private` to exclude user private notes while still honoring the
+  listed packs (useful for targeting a single project).
 
 #### Retrieve Chunk Details
 ```bash

@@ -28,7 +28,7 @@ def retrieve_semantic(
                     SELECT pack_id
                     FROM packs
                     WHERE status = 'enabled'
-                      AND source_type IN ('private', 'private_project')
+                      AND source_type = 'private'
                     """
                 ).fetchall()
             effective_scope.extend(row["pack_id"] for row in private_rows)
@@ -60,9 +60,11 @@ def retrieve_semantic(
     """
     params = list(chunk_ids)
     
-    if not scope_private:
+    # Only blanket-exclude private content when no explicit scope is given.
+    # Explicitly listed packs (including private_project packs) are honored.
+    if scope_packs is None and not scope_private:
         sql += " AND c.source_type NOT IN ('private', 'private_project')"
-        
+
     results = []
     with db_session(db_path) as conn:
         cursor = conn.execute(sql, params)

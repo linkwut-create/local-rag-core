@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.2 — 2026-06-16 (OPS.3 Dogfood: Scope Filter Fix)
+
+- **OPS.3 real development workflow dogfood, task #2.** Fixed the `--packs`
+  scope filter so explicit pack scopes no longer leak unlisted
+  `private_project` packs.
+- `src/local_rag_core/db/fts.py`: keyword search now honors explicit
+  `scope_packs` by only auto-including user private notes
+  (`source_type='private'`) when `scope_private=True`. Unlisted
+  `private_project` packs are excluded. Blanket private exclusion only applies
+  when no explicit scope is supplied.
+- `src/local_rag_core/retrieve/semantic.py`: vector search candidate
+  resolution and SQLite post-filtering updated with the same explicit-scope
+  semantics.
+- Added `test_explicit_scope_excludes_unlisted_private_project` in
+  `tests/test_hybrid_search.py` covering semantic, keyword, and
+  `--no-private` explicit-pack cases.
+- Full validation: 72 tests passing, ruff clean. CLI verification confirms
+  `rag search "..." --packs local_rag_core_project` returns only
+  `local_rag_core_project` chunks.
+
 ## 0.3.1 — 2026-06-16 (OPS.2 Knowledge Governance Complete)
 
 - **OPS.2 knowledge governance complete.** Established long-term rules for
