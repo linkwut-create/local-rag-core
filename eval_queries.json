@@ -1,0 +1,83 @@
+[
+  {
+    "id": "phase-status",
+    "query": "current phase of local-rag-core",
+    "mode": "hybrid",
+    "expected_top1_pack": "local_rag_core_project",
+    "expected_top3_packs": ["local_rag_core_project"],
+    "notes": "Project status should come from the project's own docs."
+  },
+  {
+    "id": "mcp-readonly",
+    "query": "local-rag-core MCP tools read-only rationale",
+    "mode": "hybrid",
+    "expected_top1_pack": "local_rag_core_project",
+    "expected_top3_packs": ["local_rag_core_project"],
+    "notes": "MCP tool rationale lives in project docs."
+  },
+  {
+    "id": "pack-lifecycle",
+    "query": "pack lifecycle export import chunk id stable",
+    "mode": "hybrid",
+    "expected_top1_pack": "local_rag_core_project",
+    "expected_top3_packs": ["local_rag_core_project"],
+    "notes": "Pack lifecycle and chunk ID stability are recorded in project docs."
+  },
+  {
+    "id": "embedding-backend",
+    "query": "bge-m3 semantic embedding verification",
+    "mode": "hybrid",
+    "expected_top1_pack": "local_rag_core_project",
+    "expected_top3_packs": ["local_rag_core_project", "docs_test_pack"],
+    "notes": "Embedding backend details appear in README/PROJECT_STATUS and docs_test_pack."
+  },
+  {
+    "id": "pipeline-architecture",
+    "query": "local-llm-pipeline router worker queue architecture",
+    "mode": "hybrid",
+    "expected_top1_pack": "local_llm_pipeline_project",
+    "expected_top3_packs": ["local_llm_pipeline_project"],
+    "notes": "Pipeline architecture should be retrieved from its own project docs."
+  },
+  {
+    "id": "translator-memory",
+    "query": "subtitle batch terminology unification G-3 plan local-translator-agent",
+    "mode": "hybrid",
+    "expected_top1_pack": "local_translator_agent_project",
+    "expected_top3_packs": ["local_translator_agent_project"],
+    "notes": "Translator memory and profile design live in translator agent docs."
+  },
+  {
+    "id": "translator-terms",
+    "query": "retrieval-augmented generation improves accuracy",
+    "mode": "hybrid",
+    "expected_top1_pack": "translator_pack",
+    "expected_top3_packs": ["translator_pack"],
+    "notes": "Sample translation history contains this exact phrase."
+  },
+  {
+    "id": "browser-rules",
+    "query": "Zvec native binary storage Proxima indexing segment-based architecture",
+    "mode": "hybrid",
+    "expected_top1_pack": "browser_saved",
+    "expected_top3_packs": ["browser_saved", "local_rag_core_project"],
+    "notes": "Browser security rules are in browser_saved and also mirrored in README governance."
+  },
+  {
+    "id": "scope-filter",
+    "query": "MCP tools read only",
+    "mode": "hybrid",
+    "scope_packs": ["local_rag_core_project"],
+    "expected_top1_pack": "local_rag_core_project",
+    "expected_top3_packs": ["local_rag_core_project"],
+    "notes": "Scoped search must not leak into other private_project packs."
+  },
+  {
+    "id": "knowledge-governance",
+    "query": "source_type boundaries private_project pack translator_pack browser_saved",
+    "mode": "hybrid",
+    "expected_top1_pack": "local_rag_core_project",
+    "expected_top3_packs": ["local_rag_core_project"],
+    "notes": "Knowledge governance rules live in README / KNOWLEDGE_GOVERNANCE."
+  }
+]

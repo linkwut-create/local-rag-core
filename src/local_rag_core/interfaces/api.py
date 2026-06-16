@@ -85,7 +85,7 @@ class PackImportRequest(BaseModel):
 app = FastAPI(
     title="local-rag-core API",
     description="Headless local knowledge library HTTP API layer",
-    version="0.3.2"
+    version="0.3.3"
 )
 
 @app.get("/health", status_code=status.HTTP_200_OK)

@@ -13,7 +13,6 @@ from local_rag_core.embeddings.bge_m3 import BgeM3Embedder
 from local_rag_core.retrieve.keyword import retrieve_keyword
 from local_rag_core.retrieve.ranking import merge_and_rank
 from local_rag_core.retrieve.rerank import BgeReranker
-from local_rag_core.retrieve.router import QueryRouter
 from local_rag_core.retrieve.semantic import retrieve_semantic
 from local_rag_core.schemas import SearchResult
 from local_rag_core.vector.base import VectorStore
@@ -46,7 +45,6 @@ class RetrieverService:
             model_name=RERANK_MODEL,
             allow_download=ALLOW_MODEL_DOWNLOAD,
         )
-        self.router = QueryRouter(db_path=self.db_path, embedder=self.embedder)
 
     def search(
         self,
@@ -58,10 +56,6 @@ class RetrieverService:
         rerank: str = "none"
     ) -> list[SearchResult]:
         """Performs search across the knowledge library based on the selected mode and reranking options."""
-        if scope_packs is None:
-            routed = self.router.route_query(query)
-            if routed:
-                scope_packs = routed
         if mode == "keyword":
             return retrieve_keyword(
                 db_path=self.db_path,

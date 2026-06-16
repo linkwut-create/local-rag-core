@@ -3,7 +3,7 @@
 ## Current Phase: OPS.3 In Progress — Real Development Workflow Dogfood
 
 **Date:** 2026-06-16
-**Version:** 0.3.1
+**Version:** 0.3.3
 **Next:** OPS.4 Real Translator Runtime Integration
 
 ---
@@ -16,8 +16,8 @@
 | Transition phase marker in OPS_PLAN.md | ✅ Done |
 | Dogfood task #1: v0.3.1 changelog via `kb.search` | ✅ Done |
 | Dogfood task #2: fix `--packs` scope filter | ✅ Done |
-| Complete ≥3 real dogfood tasks | 🔄 In Progress (2/3 done) |
-| Update dogfood lessons learned | 🔄 In Progress |
+| Complete ≥3 real dogfood tasks | ✅ Done (3/3) |
+| Update dogfood lessons learned | ✅ Done |
 
 ---
 
@@ -742,6 +742,62 @@ notes)".
 
 **Effectiveness:** High — the bug was found by dogfooding the CLI scope flag
 and fixed without breaking existing `--no-private` behavior.
+
+### Dogfood #3: Fixed Eval Query Set + Retrieval Quality Regression Runner
+
+**Goal:** Establish a repeatable retrieval evaluation so future changes can
+measure whether local-rag-core is getting better or worse.
+
+**Retrieval:**
+- `rag search "local-rag-core retrieval quality eval queries"` → located
+  OPS.7 notes in `OPS_PLAN.md` and `README.md`.
+- `rag search "RetrieverService query router scope_packs"` → confirmed that
+  `src/local_rag_core/retrieve/hybrid.py` auto-routes unscoped queries to a
+  subset of `pack` source_type packs, silently excluding `private_project`
+  content from default searches.
+
+**Root cause:** `QueryRouter.route_query` only considers packs where
+`source_type = 'pack'`. When a user runs an unscoped search, the service
+replaced `scope_packs=None` with the router's pack list, which meant
+`private_project` documentation (including the project's own docs and the
+newly-ingested pipeline/translator docs) was dropped from the candidate pool.
+This explained why eval queries kept returning `docs_test_pack`,
+`translator_pack`, and `browser_saved` instead of project docs.
+
+**Fix:**
+- `src/local_rag_core/retrieve/hybrid.py`: removed the automatic query-router
+  override for unscoped searches. Default hybrid/semantic/keyword searches now
+  query all enabled packs, respecting `scope_private` / `scope_packs` exactly as
+  the user (or CLI) specified.
+- `QueryRouter` is kept in the codebase for future opt-in routing but is no
+  longer silently applied.
+
+**Eval artifacts:**
+- `eval_queries.json`: 10 fixed queries covering project status, MCP read-only
+  rationale, pack lifecycle, embedding backend, pipeline architecture,
+  translator memory design, translation terms, browser-saved content, scoped
+  search, and knowledge governance.
+- `scripts/run_eval.py`: loads the query set, runs each query through
+  `RetrieverService`, checks top-1 pack and top-3 recall, records latency, and
+  writes a JSON report. Supports `--exclude-packs` to keep temporary test packs
+  out of the quality measurement.
+
+**Baseline (after fixes, excluding `docs_test_pack` and `sys6_pack`):**
+| Metric | Value |
+|--------|-------|
+| Total queries | 10 |
+| Top-1 accuracy | 100% |
+| Top-3 recall | 100% |
+| Avg latency | ~718 ms |
+
+**Verification:**
+- `pytest` → 72 passed.
+- `ruff check .` → clean.
+- `PYTHONIOENCODING=utf-8 python scripts/run_eval.py` → 10/10 pass.
+
+**Effectiveness:** Very high — building the eval immediately exposed a silent
+routing bug that was degrading cross-project retrieval. Fixing it raised
+baseline top-1 accuracy from 30% to 100%.
 
 ---
 

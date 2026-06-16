@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.3.3 — 2026-06-16 (OPS.3 Dogfood: Eval Query Set + Router Fix)
+
+- **OPS.3 real development workflow dogfood, task #3.** Established a fixed
+  retrieval-evaluation query set and runner script.
+- Added `eval_queries.json` with 10 queries covering project status, MCP
+  read-only rationale, pack lifecycle, embedding backend, pipeline architecture,
+  translator memory design, translation terms, browser-saved content, scoped
+  search, and knowledge governance.
+- Added `scripts/run_eval.py` to run the eval set through `RetrieverService`,
+  check top-1 pack attribution and top-3 recall, record latency, and write a
+  JSON report. Supports `--exclude-packs` (default `docs_test_pack,sys6_pack`)
+  so temporary test packs do not pollute the quality baseline.
+- Fixed a silent default-search bug: `RetrieverService.search` was auto-routing
+  unscoped queries through `QueryRouter`, which only returned packs with
+  `source_type='pack'`, excluding all `private_project` documentation from
+  default hybrid/semantic/keyword searches.
+- `src/local_rag_core/retrieve/hybrid.py`: removed the automatic router
+  override. Default searches now query all enabled packs and respect the
+  caller's `scope_private` / `scope_packs` exactly.
+- `QueryRouter` remains available for future opt-in routing.
+- Baseline after fixes: 10/10 queries pass top-1 and top-3 expectations
+  (avg latency ~718 ms, excluding `docs_test_pack` and `sys6_pack`).
+- Full validation: 72 tests passing, ruff clean.
+
 ## 0.3.2 — 2026-06-16 (OPS.3 Dogfood: Scope Filter Fix)
 
 - **OPS.3 real development workflow dogfood, task #2.** Fixed the `--packs`
