@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.3.6 — 2026-06-17 (OPS.6 Source Code Indexing Pre-Check)
+
+- **OPS.6 source code indexing pre-check complete.** Added `source_code_index`
+  as a first-class `source_type` alongside `private`, `pack`, and `private_project`.
+- Updated database schema and migrations to support `source_code_index`;
+  existing databases are migrated by recreating `packs`/`chunks` tables with the
+  widened CHECK constraint.
+- Updated schemas, CLI (`rag ingest --source-type source_code_index`),
+  `PackManager`, and retrieval layers (FTS, semantic, hybrid, ranking) to
+  recognize `source_code_index`.
+- Source code packs are excluded from default unscoped searches (like
+  `private_project`) so implementation details do not pollute general queries,
+  but are returned when explicitly scoped via `--packs`.
+- Added source-code-specific ignore patterns to `PackManager.ingest_path`:
+  `storage/`, `data/`, `.local_llm_out/`, compiled artifacts, and binaries.
+- Ingested `local-rag-core` source code:
+  - `src/local_rag_core/**/*.py` → 31 chunks
+  - `tests/**/*.py` → 15 chunks
+  - `pyproject.toml` → 1 chunk
+- Verified default search excludes source-code chunks while scoped search
+  returns them with correct `source_type` attribution.
+- Full test suite: 72 passing.
+
 ## 0.3.5 — 2026-06-16 (OPS.5 Browser Extension Pre-Check)
 
 - **OPS.5 browser extension local-rag-core integration.** The Chrome extension in

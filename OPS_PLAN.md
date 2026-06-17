@@ -266,7 +266,7 @@ GET /chunks/{chunk_id}
 - 插件不能默认写入 permanent pack
 - 敏感页面不自动保存
 
-### OPS.6：源码索引预检 ← NEXT
+### OPS.6：源码索引预检 ✅ DONE (2026-06-16)
 
 **目标：** 谨慎评估是否把源码纳入 local-rag-core。
 
@@ -391,8 +391,8 @@ OPS.2 知识治理与资料分类          ✅ DONE (2026-06-16, commit f82bc90)
 OPS.3 真实开发工作流 dogfood      ✅ DONE (2026-06-16, dogfood #3 commit 1922786)
 OPS.4 翻译器真实运行时接入        ✅ DONE (2026-06-16)
 OPS.5 浏览器插件接入预检          ✅ DONE (2026-06-16)
-OPS.6 源码索引预检                ← NEXT
-OPS.7 检索质量评估集
+OPS.6 源码索引预检                ✅ DONE (2026-06-16)
+OPS.7 检索质量评估集              ← NEXT
 OPS.8 备份、恢复、迁移
 ```
 

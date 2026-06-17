@@ -1,22 +1,24 @@
 # PROJECT_STATUS.md
 
-## Current Phase: OPS.5 Complete — Browser Extension Pre-Check
+## Current Phase: OPS.6 Complete — Source Code Indexing Pre-Check
 
 **Date:** 2026-06-16
-**Version:** 0.3.5
-**Next:** OPS.6 Source Code Indexing Pre-Check
+**Version:** 0.3.6
+**Next:** OPS.7 Retrieval Quality Evaluation Set
 
 ---
 
-## OPS.5 Progress
+## OPS.6 Progress
 
 | Task | Status |
 |------|--------|
-| Browser extension can detect local-rag-core availability | ✅ Done |
-| Browser extension can query browser_saved pack before translation | ✅ Done |
-| Browser extension can save current page as temporary/permanent context | ✅ Done |
-| Sensitive domain filtering implemented | ✅ Done |
-| Write token required for /packs/build | ✅ Done |
+| Add source_code_index source_type to schema/CLI/retrieval | ✅ Done |
+| Ingest src/local_rag_core/**/*.py as source_code_index | ✅ Done |
+| Ingest tests/**/*.py as source_code_index | ✅ Done |
+| Ingest pyproject.toml as source_code_index | ✅ Done |
+| Verify default search excludes source_code_index | ✅ Done |
+| Verify scoped search returns source_code_index | ✅ Done |
+| Source-code-specific ignore patterns (storage/, data/, .local_llm_out/) | ✅ Done |
 | Update OPS_PLAN.md / PROJECT_STATUS.md / CHANGELOG.md | ✅ Done |
 
 ---
