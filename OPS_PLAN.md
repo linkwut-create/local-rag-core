@@ -367,8 +367,8 @@ node_modules/
 | 恢复流程文档化 | ✅ Done |
 | 跨机器迁移步骤文档化 | ✅ Done |
 | 回滚流程文档化 | ✅ Done |
-| 在干净目录验证恢复流程 | ⏳ Pending |
-| 记录恢复前后 pack list / chunk 数 / 查询一致性 | ⏳ Pending |
+| 在干净目录验证恢复流程 | ✅ Done (zero12, 2026-06-17) |
+| 记录恢复前后 pack list / chunk 数 / 查询一致性 | ✅ Done |
 
 **已完成：** `BACKUP_RESTORE.md` 包含完整的备份清单（必须备份/建议备份/不备份），
 恢复流程（clone → deps → data → verify），跨机器迁移步骤，Windows 路径注意事项，
@@ -390,7 +390,7 @@ OPS.4 翻译器真实运行时接入        ✅ DONE (2026-06-16)
 OPS.5 浏览器插件接入预检          ✅ DONE (2026-06-16)
 OPS.6 源码索引预检                ✅ DONE (2026-06-16)
 OPS.7 检索质量评估集              ✅ DONE (2026-06-17)
-OPS.8 备份、恢复、迁移              🔄 IN PROGRESS (2026-06-17, BACKUP_RESTORE.md created)
+OPS.8 备份、恢复、迁移              ✅ DONE (2026-06-17, zero12 restore verified)
 ```
 
 最优先：**OPS.0 → OPS.1 → OPS.2** — 这三步完成后，系统才适合进入长期使用。

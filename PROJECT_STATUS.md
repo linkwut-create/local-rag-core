@@ -10,18 +10,46 @@
 | Document restore flow (clone → deps → data → verify) | ✅ Done |
 | Document cross-machine migration steps | ✅ Done |
 | Document rollback procedure | ✅ Done |
-| Verify restore flow in clean directory | ⏳ Pending |
-| Record pack list / chunk count / query consistency pre/post restore | ⏳ Pending |
+| Verify restore flow in clean directory | ✅ Done (zero12, 2026-06-17) |
+| Record pack list / chunk count / query consistency pre/post restore | ✅ Done |
 
 ---
 
-## Current Phase: OPS.8 In Progress — Backup, Restore, Migration
+## Current Phase: OPS.8 Complete — All OPS phases done ✅
 
 **Date:** 2026-06-17
 **Version:** 0.3.8
-**Next:** OPS.8 completion → stable tag
+**Next:** Stable release tag, long-term maintenance
 
 ---
+
+## OPS.8 Restore Verification (2026-06-17, zero12)
+
+**环境：** Ubuntu 24.04, Python 3.12.3, clean `/tmp` directory.
+
+**流程：**
+1. 传输源码 tarball (116KB) + 备份 tarball (16MB) 到 zero12
+2. 解压源码 → 创建 venv → `pip install -e .` → 安装 typer/fastapi/uvicorn
+3. 恢复 `data/packs/` + `storage/registry.sqlite` + `storage/zvec/`
+4. `rag health` → `rag pack list` → `rag search`
+
+**结果：**
+
+| 指标 | 原系统 | 恢复系统 | 一致? |
+|------|--------|----------|-------|
+| Registered packs | 8 | 8 | ✅ |
+| Indexed chunks | 4967 | 4967 | ✅ |
+| Pack 名称/类型/状态 | 8/8 | 8/8 | ✅ |
+| Top-1 chunk_id (pack-lifecycle) | `636055cc9646860c` | `636055cc9646860c` | ✅ |
+| Keyword score | 1.0000 | 1.0000 | ✅ |
+| Embedding backend | bge-m3 | mock* | 预期差异 |
+| Vector backend | zvec | simple_flat* | 预期差异 |
+
+\* zero12 未安装 `sentence-transformers` 和 `zvec` 原生扩展，回退到 mock/simple_flat。
+FTS5 关键词搜索和 chunk_id 稳定性完全一致。
+
+**结论：** 备份-恢复流程已验证通过。pack 数量、chunk 数量、chunk_id、
+关键词评分在恢复前后完全一致。语义搜索需安装对应依赖后恢复。
 
 ## OPS.6 Progress
 
