@@ -35,7 +35,7 @@
 | Source-code-index query | ✅ Done |
 | Source-type / noise metrics | ✅ Done |
 | Optional `--rerank bge` comparison | ✅ Done |
-| Cross-tool consistency spot-check | ⏳ Pending |
+| Cross-tool consistency spot-check | ✅ Done |
 
 ---
 
@@ -869,8 +869,8 @@ baseline top-1 accuracy from 30% to 100%.
 
 See **OPS_PLAN.md** for the full OPS phase roadmap (OPS.0–OPS.8).
 
-**OPS.2: Knowledge Governance** — formalize source_type boundaries, pack
-naming rules, and temporary vs permanent content policies.
+See **docs/plans/REMAINING_WORK_PLAN.md** for a comprehensive gap map
+covering all unfinished work beyond OPS.8.
 
-**OPS.3: Real Development Workflow Dogfood** — use `kb.search` before routine
-coding tasks and record retrieval effectiveness.
+**OPS.8: Backup, Restore, Migration** — make the knowledge base
+restorable, migratable, and verifiable across machines.

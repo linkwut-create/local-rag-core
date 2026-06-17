@@ -55,3 +55,7 @@ tmp_browser_src/
 # MCP audit logs
 .mcp_audit/
 .mcp.json
+
+# Claude Code local settings (do not commit)
+.claude/settings.local.json
+.claude/route.json
