@@ -60,10 +60,10 @@ def retrieve_semantic(
     """
     params = list(chunk_ids)
     
-    # Only blanket-exclude private content when no explicit scope is given.
+    # Only blanket-exclude private/project/code content when no explicit scope is given.
     # Explicitly listed packs (including private_project packs) are honored.
     if scope_packs is None and not scope_private:
-        sql += " AND c.source_type NOT IN ('private', 'private_project')"
+        sql += " AND c.source_type NOT IN ('private', 'private_project', 'source_code_index')"
 
     results = []
     with db_session(db_path) as conn:

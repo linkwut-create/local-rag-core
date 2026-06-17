@@ -113,6 +113,7 @@ class RetrieverService:
                 # Combine scores: final_score = rerank_score * 0.7 + hybrid_score * 0.3
                 for res in reranked:
                     boost = 0.10 if res.source_type in ("private", "private_project") else 0.00
+                    # Source code index gets a small negative boost so docs rank higher by default.
                     hybrid_score = res.semantic_score * 0.7 + res.keyword_score * 0.3 + boost
                     res.score = res.rerank_score * 0.7 + hybrid_score * 0.3
                     

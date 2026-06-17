@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 class PackManifest(BaseModel):
     pack_id: str = Field(..., description="Unique identifier for the pack")
     name: str = Field(..., description="Human-readable name of the pack")
-    source_type: Literal["private", "pack", "private_project"] = Field(..., description="Whether the pack is private, public pack, or private project")
+    source_type: Literal["private", "pack", "private_project", "source_code_index"] = Field(..., description="Whether the pack is private, public pack, or private project")
     domain: str | None = Field(None, description="Topic or category domain of the pack")
     description: str | None = Field(None, description="A description of the pack contents")
     version: str | None = Field("local", description="Version of the pack data")
@@ -20,7 +20,7 @@ class PackManifest(BaseModel):
 class Pack(BaseModel):
     pack_id: str
     name: str
-    source_type: Literal["private", "pack", "private_project"]
+    source_type: Literal["private", "pack", "private_project", "source_code_index"]
     domain: str | None = None
     description: str | None = None
     version: str | None = None
@@ -35,7 +35,7 @@ class Pack(BaseModel):
 class Chunk(BaseModel):
     chunk_id: str
     pack_id: str
-    source_type: Literal["private", "pack", "private_project"]
+    source_type: Literal["private", "pack", "private_project", "source_code_index"]
     title: str | None = None
     text: str
     source_path: str | None = None
@@ -49,7 +49,7 @@ class Chunk(BaseModel):
 
 class SearchResult(BaseModel):
     chunk_id: str
-    source_type: Literal["private", "pack", "private_project"]
+    source_type: Literal["private", "pack", "private_project", "source_code_index"]
     pack_id: str
     title: str | None = None
     section: str | None = None

@@ -1,3 +1,4 @@
+import fnmatch
 import json
 import shutil
 import tempfile
@@ -63,9 +64,9 @@ class PackManager:
     def ingest_path(self, target_path: Path, pack_id: str, source_type: str = "private") -> int:
         """Loads, chunks, and indexes md/txt files in target_path under a registered pack."""
         validate_pack_id(pack_id)
-        if source_type not in ("private", "pack", "private_project"):
+        if source_type not in ("private", "pack", "private_project", "source_code_index"):
             raise ValueError(
-                "source_type must be 'private', 'pack', or 'private_project'"
+                "source_type must be 'private', 'pack', 'private_project', or 'source_code_index'"
             )
         requested_path = Path(target_path)
         if requested_path.is_symlink():
@@ -85,7 +86,7 @@ class PackManager:
                 status="enabled"
             )
             # Create a virtual manifest path in the designated storage directory
-            if source_type in ("private", "private_project"):
+            if source_type in ("private", "private_project", "source_code_index"):
                 manifest_dir = managed_pack_path(
                     self.private_kb_dir,
                     pack_id,
@@ -107,10 +108,37 @@ class PackManager:
                 f"'{pack.source_type}', not '{source_type}'"
             )
 
+        # Source code indexing excludes runtime data and generated directories.
+        SOURCE_CODE_IGNORE_PATTERNS = [
+            "storage/**",
+            "data/**",
+            ".local_llm_out/**",
+            "*.pyc",
+            "*.pyo",
+            "*.so",
+            "*.dll",
+            "*.exe",
+        ]
+
+        def _should_ignore_for_ingest(p: Path) -> bool:
+            if should_ignore(p):
+                return True
+            if source_type != "source_code_index":
+                return False
+            path_str = str(p.resolve())
+            rel_str = str(p.relative_to(target_path)) if not p.samefile(target_path) else p.name
+            for pattern in SOURCE_CODE_IGNORE_PATTERNS:
+                if fnmatch.fnmatch(path_str, pattern) or fnmatch.fnmatch(rel_str, pattern):
+                    return True
+                for part in p.parts:
+                    if fnmatch.fnmatch(part, pattern.replace("**/**", "").replace("**", "").replace("*", "")):
+                        return False
+            return False
+
         # Gather files to ingest
         files_to_process: list[Path] = []
         if target_path.is_file():
-            if not should_ignore(target_path):
+            if not _should_ignore_for_ingest(target_path):
                 files_to_process.append(target_path)
         else:
             for p in target_path.rglob("*"):
@@ -119,7 +147,7 @@ class PackManager:
                     if p.name.startswith("manifest_") and p.name.endswith(".json"):
                         continue
                     # Check if the file or any of its parent folders are ignored
-                    if not should_ignore(p):
+                    if not _should_ignore_for_ingest(p):
                         files_to_process.append(p)
 
         # Supported code/config/text extensions
@@ -134,7 +162,7 @@ class PackManager:
             suffix = file_path.suffix.lower()
             if suffix in (".md", ".markdown"):
                 loader = self.md_loader
-            elif suffix in (".txt", ".text") or (source_type == "private_project" and suffix in SUPPORTED_CODE_EXTENSIONS):
+            elif suffix in (".txt", ".text") or ((source_type == "private_project" or source_type == "source_code_index") and suffix in SUPPORTED_CODE_EXTENSIONS):
                 loader = self.txt_loader
             else:
                 continue # Skip unsupported formats

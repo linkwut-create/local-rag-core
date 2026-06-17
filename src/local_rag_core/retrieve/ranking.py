@@ -49,7 +49,7 @@ def merge_and_rank(
         semantic_w = res.semantic_score * 0.7
         keyword_w = res.keyword_score * 0.3
         
-        # Apply source boost (+0.10 for private files)
+        # Apply source boost (+0.10 for private/project files; source code gets no boost)
         boost = 0.10 if res.source_type in ("private", "private_project") else 0.00
         
         res.score = semantic_w + keyword_w + boost

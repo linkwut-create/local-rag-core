@@ -146,7 +146,7 @@ def pack_import(
 def ingest(
     path: str,
     pack: str = typer.Option(..., "--pack", "-p", help="Pack ID to ingest under"),
-    source_type: str = typer.Option("private", "--source-type", "-s", help="Source type: 'private', 'pack', or 'private_project'")
+    source_type: str = typer.Option("private", "--source-type", "-s", help="Source type: 'private', 'pack', 'private_project', or 'source_code_index'")
 ):
     """Ingests a file or directory into the knowledge base."""
     target_path = Path(path)
@@ -154,8 +154,8 @@ def ingest(
         typer.echo(f"Error: Path does not exist: {path}", err=True)
         raise typer.Exit(code=1)
         
-    if source_type not in ("private", "pack", "private_project"):
-        typer.echo("Error: --source-type must be 'private', 'pack', or 'private_project'", err=True)
+    if source_type not in ("private", "pack", "private_project", "source_code_index"):
+        typer.echo("Error: --source-type must be 'private', 'pack', 'private_project', or 'source_code_index'", err=True)
         raise typer.Exit(code=1)
         
     try:
