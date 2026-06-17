@@ -356,44 +356,26 @@ node_modules/
 
 **目标：** 让资料库可备份、可恢复、可迁移。
 
-**需要备份：**
-```text
-PROJECT_STATUS.md
-CHANGELOG.md
-MCP_INTEGRATION.md
-OPS_PLAN.md
-data/packs/
-storage/registry.sqlite
-storage/zvec/
-.mcp.json
-必要配置模板
-```
+**状态：** 🔄 In Progress（2026-06-17）
 
-**不建议直接备份：**
-```text
-.venv/
-__pycache__/
-临时 tmp_*
-.local_llm_out/
-大型模型缓存
-```
+**进度：**
 
-**恢复流程：**
-1. clone 仓库
-2. 安装依赖
-3. 恢复 `data/packs/`
-4. 恢复 `storage/`
-5. 跑 `rag health`
-6. 跑固定 eval queries
-7. 验证 MCP / HTTP
-8. 重新配置 Claude Code / Codex
+| 任务 | 状态 |
+|------|------|
+| 创建 `BACKUP_RESTORE.md`（备份清单、恢复流程、迁移步骤、回滚） | ✅ Done |
+| 明确备份/不备份清单 | ✅ Done |
+| 恢复流程文档化 | ✅ Done |
+| 跨机器迁移步骤文档化 | ✅ Done |
+| 回滚流程文档化 | ✅ Done |
+| 在干净目录验证恢复流程 | ⏳ Pending |
+| 记录恢复前后 pack list / chunk 数 / 查询一致性 | ⏳ Pending |
 
-**验收标准：**
-- 有 `BACKUP_RESTORE.md`
-- 能在干净目录恢复
-- 恢复后 chunk 数一致
-- 恢复后 pack list 一致
-- 恢复后关键查询一致
+**已完成：** `BACKUP_RESTORE.md` 包含完整的备份清单（必须备份/建议备份/不备份），
+恢复流程（clone → deps → data → verify），跨机器迁移步骤，Windows 路径注意事项，
+恢复验证步骤（health / pack / eval / MCP / HTTP），以及回滚流程。
+
+**待验证：** 在干净目录实际执行恢复流程，确认恢复后 pack list、chunk 数和 eval
+查询结果与备份前一致。
 
 ---
 
@@ -408,7 +390,7 @@ OPS.4 翻译器真实运行时接入        ✅ DONE (2026-06-16)
 OPS.5 浏览器插件接入预检          ✅ DONE (2026-06-16)
 OPS.6 源码索引预检                ✅ DONE (2026-06-16)
 OPS.7 检索质量评估集              ✅ DONE (2026-06-17)
-OPS.8 备份、恢复、迁移
+OPS.8 备份、恢复、迁移              🔄 IN PROGRESS (2026-06-17, BACKUP_RESTORE.md created)
 ```
 
 最优先：**OPS.0 → OPS.1 → OPS.2** — 这三步完成后，系统才适合进入长期使用。

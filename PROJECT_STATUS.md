@@ -1,10 +1,25 @@
 # PROJECT_STATUS.md
 
-## Current Phase: OPS.7 Complete — Retrieval Quality Evaluation Set
+## OPS.8 Progress
+
+| Task | Status |
+|------|--------|
+| Create `BACKUP_RESTORE.md` | ✅ Done |
+| Define backup manifest (what to back up) | ✅ Done |
+| Define exclusions (what NOT to back up) | ✅ Done |
+| Document restore flow (clone → deps → data → verify) | ✅ Done |
+| Document cross-machine migration steps | ✅ Done |
+| Document rollback procedure | ✅ Done |
+| Verify restore flow in clean directory | ⏳ Pending |
+| Record pack list / chunk count / query consistency pre/post restore | ⏳ Pending |
+
+---
+
+## Current Phase: OPS.8 In Progress — Backup, Restore, Migration
 
 **Date:** 2026-06-17
-**Version:** 0.3.7
-**Next:** OPS.8 Backup, Restore, Migration
+**Version:** 0.3.8
+**Next:** OPS.8 completion → stable tag
 
 ---
 
