@@ -82,21 +82,9 @@ FTS5 关键词搜索和 chunk_id 稳定性完全一致。
 
 ---
 
-## OPS.8 Starter — Backup, Restore, Migration
+## OPS.8 Complete — All tasks done ✅
 
-**目标：** 让资料库可备份、可恢复、可迁移。
-
-**待办：**
-
-- [ ] 创建 `BACKUP_RESTORE.md`
-- [ ] 明确备份清单：`PROJECT_STATUS.md`、`CHANGELOG.md`、`MCP_INTEGRATION.md`、
-  `OPS_PLAN.md`、`data/packs/`、`storage/registry.sqlite`、`storage/zvec/`、
-  配置模板
-- [ ] 明确不备份项：`.venv/`、`__pycache__/`、`.local_llm_out/`、临时文件、
-  大型模型缓存
-- [ ] 在干净目录验证恢复流程：clone → 安装依赖 → 恢复 `data/` / `storage/` →
-  `rag health` → 跑固定 eval → 验证 MCP / HTTP
-- [ ] 记录 pack list / chunk 数 / 关键查询在恢复前后一致
+参见上方 [OPS.8 Restore Verification](#ops8-restore-verification-2026-06-17-zero12) 获取完整恢复验证记录。
 
 ---
 
@@ -128,6 +116,8 @@ See [Verification Results (OPS.2 Knowledge Governance)](#verification-results-op
 | Vector backend     | zvec        |
 | Embedding backend  | bge-m3      |
 | Reranker backend   | bge-reranker   |
+| Model source       | auto        |
+| ModelScope available | false     |
 | MCP dependency     | available   |
 | API dependency     | available   |
 
@@ -150,7 +140,7 @@ See [Verification Results (OPS.2 Knowledge Governance)](#verification-results-op
 - Re-ingestion removes stale chunks and vectors
 - Security: path traversal rejection, unsafe pack ID rejection, sensitive file exclusions
 - CI workflow (GitHub Actions)
-- 72 tests passing, ruff clean
+- 85 tests passing, ruff clean
 - **Runtime integration:** `local-translator-agent` now queries `translator_pack` and
   `local_translator_agent_project` via the read-only HTTP API before translating,
   injecting retrieved terminology/reference translations into prompts; falls back
@@ -162,9 +152,9 @@ See [Verification Results (OPS.2 Knowledge Governance)](#verification-results-op
 - **Vector store**: Falls back to SimpleFlatVectorStore if Zvec binary extension missing
 
 ### What Is Not Yet Done
-- Source code indexing (intentionally deferred)
 - Large-scale pack distribution
 - Multi-user access control
+- See **docs/plans/REMAINING_WORK_PLAN.md** for full gap map
 
 ---
 
@@ -908,12 +898,12 @@ baseline top-1 accuracy from 30% to 100%.
 
 ---
 
-## Next Phase
+## Project Complete — OPS Phase Concluded
 
-See **OPS_PLAN.md** for the full OPS phase roadmap (OPS.0–OPS.8).
+All 8 OPS phases (OPS.0–OPS.8) are complete. The knowledge base is backupable,
+restorable, and cross-machine migratable.
 
-See **docs/plans/REMAINING_WORK_PLAN.md** for a comprehensive gap map
-covering all unfinished work beyond OPS.8.
+See **docs/plans/REMAINING_WORK_PLAN.md** for remaining work items across
+12 categories beyond the OPS phase.
 
-**OPS.8: Backup, Restore, Migration** — make the knowledge base
-restorable, migratable, and verifiable across machines.
+See **OPS_PLAN.md** for the full OPS phase roadmap and verification records.
