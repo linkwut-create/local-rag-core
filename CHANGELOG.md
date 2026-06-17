@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.7 — 2026-06-17 (OPS.7 Retrieval Quality Evaluation Set)
+
+- **OPS.7 retrieval quality evaluation set complete.** Established a fixed
+  12-query evaluation set in `eval_queries.json` covering all 8 OPS.7 questions.
+- Added `eval/README.md` documenting the eval purpose, query-to-goal mapping,
+  metric definitions, baseline results, and regression interpretation guide.
+- Hardened `scripts/run_eval.py`:
+  - Added `--rerank {none,bge}` optional comparison.
+  - Records top-1 `source_type` and top-3 noise pack counts.
+  - Computes `source_type_accuracy` alongside top-1/top-3 metrics.
+- Added `reranker-role` query to verify BGE-Reranker rationale retrieval.
+- Added `source-code-hybrid` query scoped to `local_rag_core_source` to verify
+  source-code-index retrieval.
+- Baseline (rerank=none): 12/12 queries pass, top-1 100%, top-3 100%,
+  source-type 100%, avg latency 644.7 ms.
+- Verified rerank=bge falls back to mock reranking when the model is unavailable,
+  which currently degrades top-1 accuracy; default eval therefore remains
+  rerank=none until the reranker model is cached.
+- Full test suite: 72 passing; ruff clean.
+
 ## 0.3.6 — 2026-06-17 (OPS.6 Source Code Indexing Pre-Check)
 
 - **OPS.6 source code indexing pre-check complete.** Added `source_code_index`

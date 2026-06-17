@@ -309,6 +309,21 @@ node_modules/
 
 **目标：** 建立一组固定查询，判断 local-rag-core 是否越来越好。
 
+**状态：** 🔄 In Progress（2026-06-17）
+
+**进度：**
+
+| 任务 | 状态 |
+|---|---|
+| 固定查询集 `eval_queries.json` | ✅ Done |
+| 脚本化评估 `scripts/run_eval.py` | ✅ Done |
+| 评估说明文档 `eval/README.md` | ✅ Done |
+| Baseline 记录（12/12，100%/100%/100%，644.7 ms） | ✅ Done |
+| BGE-Reranker 独立查询 | ✅ Done |
+| `source_code_index` 查询 | ✅ Done |
+| source_type / top-3 噪声指标 | ✅ Done |
+| `--rerank` 对比实验 | ✅ Done |
+
 **固定评估集：**
 ```text
 1. 当前项目阶段是什么？
@@ -392,7 +407,7 @@ OPS.3 真实开发工作流 dogfood      ✅ DONE (2026-06-16, dogfood #3 commit
 OPS.4 翻译器真实运行时接入        ✅ DONE (2026-06-16)
 OPS.5 浏览器插件接入预检          ✅ DONE (2026-06-16)
 OPS.6 源码索引预检                ✅ DONE (2026-06-16)
-OPS.7 检索质量评估集              ← NEXT
+OPS.7 检索质量评估集              ✅ DONE (2026-06-17)
 OPS.8 备份、恢复、迁移
 ```
 

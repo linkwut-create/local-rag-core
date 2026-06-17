@@ -1,10 +1,10 @@
 # PROJECT_STATUS.md
 
-## Current Phase: OPS.6 Complete — Source Code Indexing Pre-Check
+## Current Phase: OPS.7 Complete — Retrieval Quality Evaluation Set
 
-**Date:** 2026-06-16
-**Version:** 0.3.6
-**Next:** OPS.7 Retrieval Quality Evaluation Set
+**Date:** 2026-06-17
+**Version:** 0.3.7
+**Next:** OPS.8 Backup, Restore, Migration
 
 ---
 
@@ -20,6 +20,40 @@
 | Verify scoped search returns source_code_index | ✅ Done |
 | Source-code-specific ignore patterns (storage/, data/, .local_llm_out/) | ✅ Done |
 | Update OPS_PLAN.md / PROJECT_STATUS.md / CHANGELOG.md | ✅ Done |
+
+---
+
+## OPS.7 Progress
+
+| Task | Status |
+|------|--------|
+| Fixed query set (`eval_queries.json`) | ✅ Done |
+| Script runner (`scripts/run_eval.py`) | ✅ Done |
+| Evaluation docs (`eval/README.md`) | ✅ Done |
+| Baseline report (12/12, top-1 100%, top-3 100%, source-type 100%, 644.7 ms) | ✅ Done |
+| BGE-Reranker query | ✅ Done |
+| Source-code-index query | ✅ Done |
+| Source-type / noise metrics | ✅ Done |
+| Optional `--rerank bge` comparison | ✅ Done |
+| Cross-tool consistency spot-check | ⏳ Pending |
+
+---
+
+## OPS.8 Starter — Backup, Restore, Migration
+
+**目标：** 让资料库可备份、可恢复、可迁移。
+
+**待办：**
+
+- [ ] 创建 `BACKUP_RESTORE.md`
+- [ ] 明确备份清单：`PROJECT_STATUS.md`、`CHANGELOG.md`、`MCP_INTEGRATION.md`、
+  `OPS_PLAN.md`、`data/packs/`、`storage/registry.sqlite`、`storage/zvec/`、
+  配置模板
+- [ ] 明确不备份项：`.venv/`、`__pycache__/`、`.local_llm_out/`、临时文件、
+  大型模型缓存
+- [ ] 在干净目录验证恢复流程：clone → 安装依赖 → 恢复 `data/` / `storage/` →
+  `rag health` → 跑固定 eval → 验证 MCP / HTTP
+- [ ] 记录 pack list / chunk 数 / 关键查询在恢复前后一致
 
 ---
 

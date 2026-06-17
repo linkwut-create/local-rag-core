@@ -79,5 +79,23 @@
     "expected_top1_pack": "local_rag_core_project",
     "expected_top3_packs": ["local_rag_core_project"],
     "notes": "Knowledge governance rules live in README / KNOWLEDGE_GOVERNANCE."
+  },
+  {
+    "id": "reranker-role",
+    "query": "what problem does BGE-Reranker solve in local-rag-core",
+    "mode": "hybrid",
+    "expected_top1_pack": "local_rag_core_project",
+    "expected_top3_packs": ["local_rag_core_project"],
+    "notes": "BGE-Reranker rationale lives in PROJECT_STATUS.md SYS.5."
+  },
+  {
+    "id": "source-code-hybrid",
+    "query": "which module implements hybrid retrieval in local-rag-core",
+    "mode": "hybrid",
+    "scope_packs": ["local_rag_core_source"],
+    "expected_top1_pack": "local_rag_core_source",
+    "expected_top3_packs": ["local_rag_core_source"],
+    "expected_top1_source_type": "source_code_index",
+    "notes": "Scoped source code search should return the hybrid retrieval implementation."
   }
 ]
