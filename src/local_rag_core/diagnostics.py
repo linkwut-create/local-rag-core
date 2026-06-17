@@ -2,6 +2,10 @@ import sqlite3
 from pathlib import Path
 
 from local_rag_core.config import DB_PATH
+from local_rag_core.models.resolver import (
+    is_modelscope_available,
+    resolve_model_source,
+)
 
 
 def get_system_status(db_path: Path = DB_PATH) -> dict:
@@ -12,6 +16,8 @@ def get_system_status(db_path: Path = DB_PATH) -> dict:
         "embedding_backend": "mock",
         "vector_backend": "simple_flat",
         "reranker_backend": "mock",
+        "model_source": resolve_model_source().value,
+        "modelscope_available": is_modelscope_available(),
         "mcp_dependency": "missing",
         "api_dependency": "missing",
         "registered_packs": 0,

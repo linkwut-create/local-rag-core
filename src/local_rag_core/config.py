@@ -53,3 +53,15 @@ LOCAL_RAG_EMBEDDING_BACKEND: str = os.getenv(
 
 # Custom model cache directory (defaults to HuggingFace default if unset)
 LOCAL_RAG_MODEL_CACHE: str | None = os.getenv("LOCAL_RAG_MODEL_CACHE") or None
+
+# Model download source: "auto" (ModelScope first if installed, else HuggingFace),
+# "modelscope", or "huggingface".
+LOCAL_RAG_MODEL_SOURCE: str = os.getenv("LOCAL_RAG_MODEL_SOURCE", "auto").lower()
+if LOCAL_RAG_MODEL_SOURCE not in ("auto", "modelscope", "huggingface"):
+    LOCAL_RAG_MODEL_SOURCE = "auto"
+
+# Shorthand for LOCAL_RAG_MODEL_SOURCE=modelscope.
+USE_MODELSCOPE: bool = os.getenv(
+    "USE_MODELSCOPE",
+    "false",
+).lower() in {"1", "true", "yes"}

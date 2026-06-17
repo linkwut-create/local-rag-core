@@ -48,16 +48,20 @@ def test_reranker_interface():
 def test_reranker_loads_model_from_local_cache_by_default(monkeypatch):
     model_calls = []
 
-    class FakeCrossEncoder:
-        def __init__(self, model_name, **kwargs):
-            model_calls.append((model_name, kwargs))
+    def fake_loader(model_name, **kwargs):
+        model_calls.append((model_name, kwargs))
+        return None
+
+    monkeypatch.setattr(
+        "local_rag_core.models.resolver.load_cross_encoder",
+        fake_loader,
+    )
 
     reranker = BgeReranker(force_mock=True)
     reranker.force_mock = False
-    reranker.CrossEncoderClass = FakeCrossEncoder
 
     reranker._lazy_load()
 
     assert model_calls == [
-        ("BAAI/bge-reranker-large", {})
+        ("BAAI/bge-reranker-large", {"local_files_only": True})
     ]

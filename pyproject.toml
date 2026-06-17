@@ -36,6 +36,9 @@ embedding = [
 rerank = [
     "sentence-transformers>=2.7.0",
 ]
+modelscope = [
+    "modelscope>=1.15.0",
+]
 vector = [
     "zvec>=0.5,<0.6",
 ]

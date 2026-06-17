@@ -26,6 +26,8 @@ def health():
         typer.echo(f"Embedding backend: {status['embedding_backend']}")
         typer.echo(f"Vector backend: {status['vector_backend']}")
         typer.echo(f"Reranker backend: {status['reranker_backend']}")
+        typer.echo(f"Model source: {status['model_source']}")
+        typer.echo(f"ModelScope available: {status['modelscope_available']}")
         typer.echo(f"MCP dependency: {status['mcp_dependency']}")
         typer.echo(f"API dependency: {status['api_dependency']}")
         typer.echo(f"Registered packs: {status['registered_packs']}")

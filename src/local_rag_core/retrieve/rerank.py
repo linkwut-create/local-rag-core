@@ -27,18 +27,14 @@ class BgeReranker(Reranker):
         self.allow_download = allow_download
         self.model = None
 
-        if not force_mock:
-            try:
-                from sentence_transformers import CrossEncoder
-                self.CrossEncoderClass = CrossEncoder
-            except ImportError:
-                self.force_mock = True
-
     def _lazy_load(self) -> None:
         if self.model is None and not self.force_mock:
             try:
-                self.model = self.CrossEncoderClass(
+                from local_rag_core.models.resolver import load_cross_encoder
+
+                self.model = load_cross_encoder(
                     self.model_name,
+                    local_files_only=not self.allow_download,
                 )
             except Exception as e:
                 print(f"Warning: Failed to load BGE Reranker model ({e}). Falling back to mock reranking.")

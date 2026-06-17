@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.8 — 2026-06-17 (ModelScope-First Model Download)
+
+- **Prioritize ModelScope (魔搭) for model downloads.** Added a shared model
+  resolver in `src/local_rag_core/models/resolver.py` that tries ModelScope
+  first and falls back to HuggingFace Hub.
+- New environment variables:
+  - `LOCAL_RAG_MODEL_SOURCE` (`auto`/`modelscope`/`huggingface`, default `auto`)
+  - `USE_MODELSCOPE=true` shorthand for `LOCAL_RAG_MODEL_SOURCE=modelscope`
+- New optional dependency group `[modelscope]` in `pyproject.toml`.
+- `LOCAL_RAG_MODEL_CACHE` is now actually used by both ModelScope and
+  HuggingFace loaders (previously defined but ignored).
+- `BgeReranker` now correctly passes `local_files_only` to the model loader,
+  so `ALLOW_MODEL_DOWNLOAD=false` is fully enforced for reranking.
+- `rag health` now reports `model_source` and `modelscope_available`.
+- Added `tests/test_model_resolver.py` covering source selection, ModelScope
+  path, HuggingFace fallback, forced errors, and custom cache directories.
+- Updated README.md and `.env.example` with ModelScope configuration.
+
 ## 0.3.7 — 2026-06-17 (OPS.7 Retrieval Quality Evaluation Set)
 
 - **OPS.7 retrieval quality evaluation set complete.** Established a fixed

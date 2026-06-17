@@ -15,17 +15,20 @@ class FakeSentenceTransformer:
         return FakeVector()
 
 
-def test_embedder_loads_model_from_local_cache_by_default():
+def test_embedder_loads_model_from_local_cache_by_default(monkeypatch):
     calls = []
 
-    class TrackingFakeST(FakeSentenceTransformer):
-        def __init__(self, model_name, **kwargs):
-            calls.append((model_name, kwargs))
-            super().__init__(model_name, **kwargs)
+    def fake_loader(model_name, **kwargs):
+        calls.append((model_name, kwargs))
+        return FakeSentenceTransformer(model_name, **kwargs)
+
+    monkeypatch.setattr(
+        "local_rag_core.models.resolver.load_sentence_transformer",
+        fake_loader,
+    )
 
     embedder = BgeM3Embedder(force_mock=True)
     embedder.force_mock = False
-    embedder.SentenceTransformerClass = TrackingFakeST
 
     assert embedder.embed_query("local only") == [1.0, 0.0]
     assert calls == [
@@ -76,7 +79,10 @@ def test_embedding_backend_config_accepts_bge_m3(monkeypatch):
     """LOCAL_RAG_EMBEDDING_BACKEND=bge-m3 with ST available produces real vectors."""
     _patch_embedding_config(monkeypatch, "bge-m3")
     embedder = BgeM3Embedder()
-    embedder.SentenceTransformerClass = FakeSentenceTransformer
+    monkeypatch.setattr(
+        "local_rag_core.models.resolver.load_sentence_transformer",
+        lambda model_name, **kwargs: FakeSentenceTransformer(model_name),
+    )
     embedder.force_mock = False
     vec = embedder.embed_query("real query")
     assert vec == [1.0, 0.0]

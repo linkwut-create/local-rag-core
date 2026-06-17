@@ -26,17 +26,12 @@ class BgeM3Embedder(Embedder):
             force_mock = True
         self.force_mock = force_mock
 
-        if not force_mock:
-            try:
-                from sentence_transformers import SentenceTransformer
-                self.SentenceTransformerClass = SentenceTransformer
-            except ImportError:
-                self.force_mock = True
-
     def _lazy_load(self) -> None:
         if self.model is None and not self.force_mock:
             try:
-                self.model = self.SentenceTransformerClass(
+                from local_rag_core.models.resolver import load_sentence_transformer
+
+                self.model = load_sentence_transformer(
                     self.model_name,
                     device=self.device,
                     local_files_only=not self.allow_download,

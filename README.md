@@ -234,13 +234,30 @@ sum of its word vectors.
 Uses the BAAI/bge-m3 model loaded via `sentence-transformers`. This is the
 real semantic embedding backend.
 
-- **Install:** `pip install -e ".[embedding]"`
+- **Install:** `pip install -e ".[embedding]"` (add `,modelscope` to prioritize ModelScope downloads)
 - **Model:** `BAAI/bge-m3` (overridable via `EMBEDDING_MODEL`)
 - **Cache:** HuggingFace default cache (`~/.cache/huggingface/hub/`) or
-  `LOCAL_RAG_MODEL_CACHE` if set.
+  `LOCAL_RAG_MODEL_CACHE` if set. ModelScope uses a `modelscope/` subdir under
+  the same cache root when selected.
 - **Offline by default:** set `ALLOW_MODEL_DOWNLOAD=true` to allow downloading
   the model on first use.
 - **Forced by:** `LOCAL_RAG_EMBEDDING_BACKEND=bge-m3`
+
+### Model Download Sources
+
+By default (`LOCAL_RAG_MODEL_SOURCE=auto`), local-rag-core tries to download
+models from **ModelScope (魔搭)** first when the `modelscope` package is
+installed, and falls back to HuggingFace Hub otherwise. Model IDs are identical
+on both platforms (`BAAI/bge-m3`, `BAAI/bge-reranker-large`).
+
+| Source | Behavior |
+|---|---|
+| `auto` | ModelScope first if installed, else HuggingFace |
+| `modelscope` | Force ModelScope; error if `modelscope` is not installed |
+| `huggingface` | Force HuggingFace Hub |
+
+Set `USE_MODELSCOPE=true` as a shorthand for `LOCAL_RAG_MODEL_SOURCE=modelscope`.
+If both are set, `LOCAL_RAG_MODEL_SOURCE` wins.
 
 ### auto (default)
 
@@ -253,8 +270,10 @@ back to `mock`.
 | Env Var | Values | Default | Effect |
 |---|---|---|---|
 | `LOCAL_RAG_EMBEDDING_BACKEND` | `auto`, `mock`, `bge-m3` | `auto` | Selects embedding backend |
+| `LOCAL_RAG_MODEL_SOURCE` | `auto`, `modelscope`, `huggingface` | `auto` | Primary model download source |
+| `USE_MODELSCOPE` | `true`, `false`, `1`, `0` | `false` | Shorthand for `LOCAL_RAG_MODEL_SOURCE=modelscope` |
 | `LOCAL_RAG_MODEL_CACHE` | any path | (HF default) | Custom model cache directory |
-| `EMBEDDING_MODEL` | HF model name | `BAAI/bge-m3` | Which model to load |
+| `EMBEDDING_MODEL` | HF/MS model name | `BAAI/bge-m3` | Which model to load |
 | `ALLOW_MODEL_DOWNLOAD` | `true`, `false`, `1`, `0` | `false` | Allow first-time model download |
 | `DEVICE` | `cpu`, `cuda` | `cpu` | Torch device |
 
@@ -264,6 +283,8 @@ back to `mock`.
 $ rag health
 Embedding backend: mock       # sentence-transformers not installed, or forced
 Embedding backend: bge-m3     # sentence-transformers available and model loaded
+Model source: auto            # auto / modelscope / huggingface
+ModelScope available: false   # true when modelscope package is installed
 ```
 
 ## 7. Mock / Fallback Modes
