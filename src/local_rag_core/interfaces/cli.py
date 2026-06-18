@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import typer
@@ -32,6 +33,24 @@ def health():
         typer.echo(f"API dependency: {status['api_dependency']}")
         typer.echo(f"Registered packs: {status['registered_packs']}")
         typer.echo(f"Indexed chunks: {status['indexed_chunks']}")
+        typer.echo(f"Disabled packs: {status['disabled_packs']}")
+        typer.echo(
+            "Pack status counts: "
+            f"{json.dumps(status['pack_status_counts'], sort_keys=True)}"
+        )
+        typer.echo(
+            "Pack source type counts: "
+            f"{json.dumps(status['pack_source_type_counts'], sort_keys=True)}"
+        )
+        typer.echo(
+            "Chunk source type counts: "
+            f"{json.dumps(status['chunk_source_type_counts'], sort_keys=True)}"
+        )
+        typer.echo(f"Latest pack update: {status['latest_pack_update']}")
+        typer.echo(f"Latest chunk created: {status['latest_chunk_created']}")
+        typer.echo(f"Latest audit action: {status['latest_audit_action']}")
+        typer.echo(f"Latest audit target: {status['latest_audit_target']}")
+        typer.echo(f"Latest audit at: {status['latest_audit_at']}")
     except Exception as e:
         typer.echo(f"System Health: ERROR ({e})", err=True)
         raise typer.Exit(code=1)

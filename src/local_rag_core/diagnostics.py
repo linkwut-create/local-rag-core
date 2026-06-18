@@ -21,7 +21,16 @@ def get_system_status(db_path: Path = DB_PATH) -> dict:
         "mcp_dependency": "missing",
         "api_dependency": "missing",
         "registered_packs": 0,
-        "indexed_chunks": 0
+        "indexed_chunks": 0,
+        "disabled_packs": 0,
+        "pack_status_counts": {},
+        "pack_source_type_counts": {},
+        "chunk_source_type_counts": {},
+        "latest_pack_update": None,
+        "latest_chunk_created": None,
+        "latest_audit_action": None,
+        "latest_audit_target": None,
+        "latest_audit_at": None,
     }
 
     # 1. Database check
@@ -39,8 +48,50 @@ def get_system_status(db_path: Path = DB_PATH) -> dict:
             tables = [row[0] for row in cursor.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
             if "packs" in tables:
                 status["registered_packs"] = cursor.execute("SELECT count(*) FROM packs").fetchone()[0]
+                status["disabled_packs"] = cursor.execute(
+                    "SELECT count(*) FROM packs WHERE status = 'disabled'"
+                ).fetchone()[0]
+                status["pack_status_counts"] = {
+                    row["status"]: row["count"]
+                    for row in cursor.execute(
+                        "SELECT status, count(*) AS count FROM packs GROUP BY status ORDER BY status"
+                    ).fetchall()
+                }
+                status["pack_source_type_counts"] = {
+                    row["source_type"]: row["count"]
+                    for row in cursor.execute(
+                        "SELECT source_type, count(*) AS count FROM packs GROUP BY source_type ORDER BY source_type"
+                    ).fetchall()
+                }
+                latest_pack = cursor.execute(
+                    "SELECT max(updated_at) AS latest FROM packs"
+                ).fetchone()
+                status["latest_pack_update"] = latest_pack["latest"] if latest_pack else None
             if "chunks" in tables:
                 status["indexed_chunks"] = cursor.execute("SELECT count(*) FROM chunks").fetchone()[0]
+                status["chunk_source_type_counts"] = {
+                    row["source_type"]: row["count"]
+                    for row in cursor.execute(
+                        "SELECT source_type, count(*) AS count FROM chunks GROUP BY source_type ORDER BY source_type"
+                    ).fetchall()
+                }
+                latest_chunk = cursor.execute(
+                    "SELECT max(created_at) AS latest FROM chunks"
+                ).fetchone()
+                status["latest_chunk_created"] = latest_chunk["latest"] if latest_chunk else None
+            if "audit_log" in tables:
+                latest_audit = cursor.execute(
+                    """
+                    SELECT action, target, created_at
+                    FROM audit_log
+                    ORDER BY id DESC
+                    LIMIT 1
+                    """
+                ).fetchone()
+                if latest_audit:
+                    status["latest_audit_action"] = latest_audit["action"]
+                    status["latest_audit_target"] = latest_audit["target"]
+                    status["latest_audit_at"] = latest_audit["created_at"]
                 
             # 2. FTS5 check
             if "chunk_fts" in tables:

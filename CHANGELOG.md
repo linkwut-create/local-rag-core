@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.13 — 2026-06-19 (Health Observability)
+
+- Expanded `get_system_status()` and `rag health` with operational diagnostics:
+  disabled pack count, pack status counts, pack source-type counts, chunk
+  source-type counts, latest pack update, latest chunk timestamp, and latest
+  audit action/target/time.
+- Updated `scripts/ops_verify.py` to require the new observability fields in
+  its health smoke check.
+- Added focused diagnostics tests covering source-type/status distributions,
+  latest audit metadata, and CLI health output.
+- Validation: `scripts/ops_verify.py` passes all 10 checks including the new
+  health fields and fixed eval; `ruff check .` is clean; 90 tests pass.
+
 ## 0.3.12 — 2026-06-19 (MCP Stdio Runtime Handshake)
 
 - Added an `mcp_stdio_launch` check to `scripts/ops_verify.py`. The smoke test

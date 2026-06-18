@@ -531,6 +531,12 @@ pack export 不泄漏 private_project
 
 当前已有 `rag health`，但长期使用还需要更细粒度诊断。
 
+**MAINT.5 update (2026-06-19):** `rag health` / `get_system_status()` now report
+disabled pack count, pack status/source-type counts, chunk source-type counts,
+latest pack update, latest chunk timestamp, and latest audit action/target/time.
+This closes the core pack/chunk/source_type visibility gap; remaining future
+work is to record and compare eval history over time.
+
 #### 仍可补齐
 
 1. 当前 embedding backend；

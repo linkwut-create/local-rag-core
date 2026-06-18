@@ -18,7 +18,7 @@
 ## Current Phase: Long-Term Maintenance — OPS complete ✅
 
 **Date:** 2026-06-19
-**Version:** 0.3.12
+**Version:** 0.3.13
 **Next:** Periodic eval, backup smoke tests, and remote publishing when a remote is configured
 
 ---
@@ -73,6 +73,20 @@
 | Preserve read-only MCP tool boundary during runtime launch check | ✅ Done |
 | Add focused ops verification tests | ✅ Done |
 | Verify MAINT.4 smoke checks | ✅ Done (`ops_verify.py` 10/10, 88 tests, ruff clean) |
+
+---
+
+## MAINT.5 Progress
+
+| Task | Status |
+|------|--------|
+| Add disabled pack count to health diagnostics | ✅ Done |
+| Add pack status and source-type distributions | ✅ Done |
+| Add chunk source-type distribution | ✅ Done |
+| Add latest pack/chunk/audit timestamps to diagnostics | ✅ Done |
+| Include observability fields in `ops_verify.py` health smoke | ✅ Done |
+| Add focused diagnostics and CLI health tests | ✅ Done |
+| Verify MAINT.5 checks | ✅ Done (`ops_verify.py` 10/10, 90 tests, ruff clean) |
 
 ---
 
@@ -193,11 +207,13 @@ See [Verification Results (OPS.2 Knowledge Governance)](#verification-results-op
 - Re-ingestion removes stale chunks and vectors
 - Security: path traversal rejection, unsafe pack ID rejection, sensitive file exclusions
 - CI workflow (GitHub Actions)
-- 88 tests passing, ruff clean
+- 90 tests passing, ruff clean
 - Multi-entrypoint config audit for Codex, Claude Code, Gemini CLI, and
   OpenCode via `scripts/ops_verify.py`
 - Real MCP stdio launch smoke test (`initialize` + `tools/list`) for the
   configured local-rag-core server command
+- Health diagnostics include pack status/source-type counts, chunk source-type
+  counts, disabled pack count, and latest pack/chunk/audit timestamps
 - **Runtime integration:** `local-translator-agent` now queries `translator_pack` and
   `local_translator_agent_project` via the read-only HTTP API before translating,
   injecting retrieved terminology/reference translations into prompts; falls back

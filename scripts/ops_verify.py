@@ -74,17 +74,35 @@ def check(name: str, ok: bool, detail: str) -> dict[str, Any]:
 
 def check_health() -> dict[str, Any]:
     status = get_system_status()
+    observability_keys = {
+        "disabled_packs",
+        "pack_status_counts",
+        "pack_source_type_counts",
+        "chunk_source_type_counts",
+        "latest_pack_update",
+        "latest_chunk_created",
+        "latest_audit_action",
+        "latest_audit_target",
+        "latest_audit_at",
+    }
+    missing_observability = sorted(observability_keys - status.keys())
     ok = (
         status["database"] == "OK"
         and status["fts5"] == "OK"
         and status["registered_packs"] >= 1
         and status["indexed_chunks"] >= 1
+        and not missing_observability
+        and isinstance(status["pack_status_counts"], dict)
+        and isinstance(status["pack_source_type_counts"], dict)
+        and isinstance(status["chunk_source_type_counts"], dict)
     )
     detail = (
         f"database={status['database']} fts5={status['fts5']} "
         f"embedding={status['embedding_backend']} vector={status['vector_backend']} "
         f"reranker={status['reranker_backend']} packs={status['registered_packs']} "
-        f"chunks={status['indexed_chunks']}"
+        f"chunks={status['indexed_chunks']} disabled={status['disabled_packs']} "
+        f"source_types={status['chunk_source_type_counts']} "
+        f"missing_observability={missing_observability or 'none'}"
     )
     return check("health", ok, detail)
 
