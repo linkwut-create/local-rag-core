@@ -1,6 +1,6 @@
 [project]
 name = "local-rag-core"
-version = "0.3.3"
+version = "0.3.8"
 description = "Headless local knowledge library plugin layer"
 readme = "README.md"
 requires-python = ">=3.10"

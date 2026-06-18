@@ -67,11 +67,32 @@ inside `local-rag-core`) or at the user level.
 command = 'python'
 args = ['-m', 'local_rag_core.interfaces.mcp_server']
 cwd = 'C:\Users\Zero\local-rag-core'
-startup_timeout_sec = 30
-tool_timeout_sec = 60
+startup_timeout_sec = 60
+tool_timeout_sec = 120
 ```
 
 **Status:** Configured. Restart Codex session to activate.
+
+### Codex CLI on Windows PowerShell
+
+PowerShell may prefer the `codex.ps1` shim and block it when script execution is
+restricted. Use the `.cmd` shim for CLI checks:
+
+```powershell
+E:\npm-global\codex.cmd mcp list
+```
+
+If the CLI is launched from a sandboxed or alternate runtime, first point it at
+the active Codex home:
+
+```powershell
+$env:CODEX_HOME = "D:\AIProjects\cache\.codex"
+E:\npm-global\codex.cmd mcp get local-rag-core
+```
+
+The project also keeps a machine-local `.codex/config.toml` with the same
+`local-rag-core` MCP entry. That directory is ignored by git because it contains
+local runtime configuration.
 
 ## Gemini CLI
 

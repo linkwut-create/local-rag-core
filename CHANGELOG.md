@@ -2,6 +2,10 @@
 
 ## 0.3.8 — 2026-06-17 (ModelScope-First Model Download)
 
+- Synced release-readiness metadata: `pyproject.toml` now reports version
+  `0.3.8`, Codex CLI MCP configuration is documented with the Windows `.cmd`
+  shim, and stale OPS.8 remaining-work text now reflects the completed restore
+  verification.
 - **Prioritize ModelScope (魔搭) for model downloads.** Added a shared model
   resolver in `src/local_rag_core/models/resolver.py` that tries ModelScope
   first and falls back to HuggingFace Hub.

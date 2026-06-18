@@ -56,6 +56,9 @@ tmp_browser_src/
 .mcp_audit/
 .mcp.json
 
+# Codex project-local runtime config (machine-specific)
+.codex/
+
 # Claude Code local settings (do not commit)
 .claude/settings.local.json
 .claude/route.json
