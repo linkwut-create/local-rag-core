@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.10 — 2026-06-18 (AI Entrypoint Operations Plan)
+
+- Added `docs/AI_TOOL_ENTRYPOINTS.md`, defining the personal-use integration
+  plan for Codex, Claude Code, Gemini CLI, OpenCode, translator workflows,
+  browser workflows, and local LLM pipelines.
+- Standardized the retrieved-context format expected across AI entrypoints:
+  `chunk_id`, `pack_id`, `source_type`, `source_path`, score, and excerpt.
+- Added `scripts/ops_verify.py`, an operational smoke checker for system health,
+  expected packs, MCP read-only tool shape, in-process HTTP read endpoints,
+  Codex config, and fixed retrieval eval.
+- Re-ingested the entrypoint plan, updated project docs, and ops verification
+  script into `local_rag_core_project` / `local_rag_core_source`.
+- Validation: `scripts/ops_verify.py` passes all 6 checks including fixed eval,
+  `ruff check .` is clean, and 86 tests pass.
+
 ## 0.3.9 — 2026-06-18 (Maintenance: Source Path Cleanup)
 
 - Fixed stale chunk cleanup when an existing `source_path` and the current

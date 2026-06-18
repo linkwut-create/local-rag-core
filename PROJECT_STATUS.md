@@ -18,7 +18,7 @@
 ## Current Phase: Long-Term Maintenance — OPS complete ✅
 
 **Date:** 2026-06-17
-**Version:** 0.3.9
+**Version:** 0.3.10
 **Next:** Periodic eval, backup smoke tests, and remote publishing when a remote is configured
 
 ---
@@ -34,6 +34,19 @@
 | Add regression coverage for resolved-path stale cleanup | ✅ Done |
 | Re-ingest affected source-code index files | ✅ Done |
 | Run full validation after maintenance patch | ✅ Done (86 tests, ruff clean, eval 12/12) |
+
+---
+
+## MAINT.2 Progress
+
+| Task | Status |
+|------|--------|
+| Document AI tool entrypoint matrix and default scopes | ✅ Done |
+| Define common retrieved-context format for all AI tools | ✅ Done |
+| Add operational entrypoint smoke verification script | ✅ Done |
+| Verify health, packs, MCP read-only tools, HTTP read endpoints, and Codex config | ✅ Done |
+| Run full validation after entrypoint planning update | ✅ Done (86 tests, ruff clean, ops verify 6/6) |
+| Re-ingest updated project docs and source index | ✅ Done |
 
 ---
 

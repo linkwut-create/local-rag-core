@@ -386,4 +386,7 @@ rag search "local knowledge library for code assistants" --limit 3 --mode hybrid
 
 # 5. Verify MCP Tool interface (if mcp extra installed)
 python -m local_rag_core.interfaces.mcp_server
+
+# 6. Verify AI-tool entrypoint readiness
+PYTHONIOENCODING=utf-8 python scripts/ops_verify.py
 ```
