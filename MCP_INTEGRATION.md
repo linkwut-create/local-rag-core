@@ -1,7 +1,8 @@
 # MCP Integration Guide
 
-local-rag-core exposes 4 read-only MCP tools. All three AI coding tools
-(Claude Code, Codex, Gemini CLI) connect to the same knowledge base.
+local-rag-core exposes 4 read-only MCP tools. The configured AI coding tools
+(Claude Code, Codex, Gemini CLI, and OpenCode) connect to the same knowledge
+base.
 
 ## Registered Tools
 
@@ -108,9 +109,23 @@ local runtime configuration.
 
 **Status:** Configured. Restart Gemini CLI to activate.
 
+## OpenCode
+
+**Config file:** `~/.opencode/config.json`
+
+```json
+"local-rag-core": {
+    "command": "python",
+    "args": ["-m", "local_rag_core.interfaces.mcp_server"],
+    "cwd": "C:\\Users\\Zero\\local-rag-core"
+}
+```
+
+**Status:** Configured. Restart OpenCode to activate.
+
 ## Multi-Tool Consistency
 
-All three tools query the same SQLite database and Zvec index. Because:
+All configured tools query the same SQLite database and Zvec index. Because:
 - Chunk IDs are content-hash stable
 - Scores are computed deterministically per backend
 - Pack enable/disable state is shared

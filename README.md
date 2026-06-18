@@ -388,5 +388,6 @@ rag search "local knowledge library for code assistants" --limit 3 --mode hybrid
 python -m local_rag_core.interfaces.mcp_server
 
 # 6. Verify AI-tool entrypoint readiness
+#    Checks Codex, Claude Code, Gemini CLI, and OpenCode config when readable.
 PYTHONIOENCODING=utf-8 python scripts/ops_verify.py
 ```

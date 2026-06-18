@@ -8,7 +8,7 @@ This script validates the local knowledge substrate used by AI entrypoints:
 - MCP tool list stays read-only
 - HTTP read endpoints work in-process
 - fixed retrieval eval remains green
-- Codex config contains a usable local-rag-core MCP entry when config is present
+- AI tool configs contain usable local-rag-core MCP entries when present
 """
 
 from __future__ import annotations
@@ -60,6 +60,8 @@ EXPECTED_PACKS = {
     "local_translator_agent_project",
     "local_rag_core_source",
 }
+MCP_SERVER_ID = "local-rag-core"
+MCP_MODULE = "local_rag_core.interfaces.mcp_server"
 
 
 def check(name: str, ok: bool, detail: str) -> dict[str, Any]:
@@ -153,6 +155,58 @@ def check_http_read_endpoints() -> dict[str, Any]:
     return check("http_read_endpoints", ok, detail)
 
 
+def _read_json_file(path: Path) -> tuple[dict[str, Any] | None, str | None]:
+    try:
+        loaded = json.loads(path.read_text(encoding="utf-8-sig"))
+    except Exception as exc:
+        return None, f"invalid JSON: {exc}"
+    if not isinstance(loaded, dict):
+        return None, "top-level JSON is not an object"
+    return loaded, None
+
+
+def _entry_from_mcp_json(path: Path) -> tuple[dict[str, Any] | None, str | None]:
+    loaded, error = _read_json_file(path)
+    if error or loaded is None:
+        return None, error
+    servers = loaded.get("mcpServers")
+    if not isinstance(servers, dict):
+        return None, "missing mcpServers"
+    entry = servers.get(MCP_SERVER_ID)
+    if not isinstance(entry, dict):
+        return None, f"missing {MCP_SERVER_ID}"
+    return entry, None
+
+
+def _validate_mcp_entry(entry: dict[str, Any]) -> tuple[bool, str]:
+    command = entry.get("command")
+    args = entry.get("args")
+    cwd = entry.get("cwd")
+    has_command = isinstance(command, str) and command.lower().endswith("python")
+    has_module = isinstance(args, list) and MCP_MODULE in [str(arg) for arg in args]
+    has_cwd = isinstance(cwd, str) and "local-rag-core" in cwd
+    ok = has_command and has_module and has_cwd
+    return ok, f"command={has_command} module={has_module} cwd={has_cwd}"
+
+
+def _check_json_mcp_config(name: str, candidates: list[Path]) -> dict[str, Any]:
+    readable = [path for path in candidates if path.exists()]
+    if not readable:
+        return check(name, True, "skipped: no readable config")
+
+    details: list[str] = []
+    ok_any = False
+    for path in readable:
+        entry, error = _entry_from_mcp_json(path)
+        if error or entry is None:
+            details.append(f"{path}: {error}")
+            continue
+        ok, detail = _validate_mcp_entry(entry)
+        ok_any = ok_any or ok
+        details.append(f"{path}: {detail}")
+    return check(name, ok_any, "; ".join(details))
+
+
 def _candidate_codex_configs() -> list[Path]:
     candidates: list[Path] = []
     env_home = os.getenv("CODEX_HOME")
@@ -166,6 +220,25 @@ def _candidate_codex_configs() -> list[Path]:
         if path not in unique:
             unique.append(path)
     return unique
+
+
+def _candidate_claude_configs(repo_root: Path) -> list[Path]:
+    return [
+        repo_root / ".mcp.json",
+        Path.home() / ".claude" / "mcp.json",
+    ]
+
+
+def _candidate_gemini_configs() -> list[Path]:
+    return [
+        Path.home() / ".gemini" / "settings.json",
+    ]
+
+
+def _candidate_opencode_configs() -> list[Path]:
+    return [
+        Path.home() / ".opencode" / "config.json",
+    ]
 
 
 def check_codex_config() -> dict[str, Any]:
@@ -194,6 +267,18 @@ def check_codex_config() -> dict[str, Any]:
             f"{path}: command={has_command} cwd={has_cwd} timeouts={has_timeouts}"
         )
     return check("codex_config", ok_any, "; ".join(details))
+
+
+def check_claude_config(repo_root: Path) -> dict[str, Any]:
+    return _check_json_mcp_config("claude_config", _candidate_claude_configs(repo_root))
+
+
+def check_gemini_config() -> dict[str, Any]:
+    return _check_json_mcp_config("gemini_config", _candidate_gemini_configs())
+
+
+def check_opencode_config() -> dict[str, Any]:
+    return _check_json_mcp_config("opencode_config", _candidate_opencode_configs())
 
 
 def check_eval(repo_root: Path) -> dict[str, Any]:
@@ -238,6 +323,9 @@ def main() -> int:
         check_mcp_tools(),
         check_http_read_endpoints(),
         check_codex_config(),
+        check_claude_config(REPO_ROOT),
+        check_gemini_config(),
+        check_opencode_config(),
     ]
     if not args.skip_eval:
         results.append(check_eval(REPO_ROOT))

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.11 — 2026-06-18 (Multi-Entrypoint Config Audit)
+
+- Extended `scripts/ops_verify.py` from Codex-only config checking to
+  multi-entrypoint MCP config auditing for Codex, Claude Code, Gemini CLI, and
+  OpenCode.
+- Added JSON/BOM-safe config parsing for Claude/Gemini/OpenCode MCP settings
+  without printing environment values from user config files.
+- Configured the local OpenCode user profile with the `local-rag-core` MCP
+  server entry pointing at `python -m local_rag_core.interfaces.mcp_server`.
+- Validation: `scripts/ops_verify.py` passes all 9 checks including fixed eval,
+  Codex config, Claude config, Gemini config, and OpenCode config;
+  `ruff check .` is clean, and 86 tests pass.
+
 ## 0.3.10 — 2026-06-18 (AI Entrypoint Operations Plan)
 
 - Added `docs/AI_TOOL_ENTRYPOINTS.md`, defining the personal-use integration

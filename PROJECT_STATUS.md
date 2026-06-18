@@ -17,8 +17,8 @@
 
 ## Current Phase: Long-Term Maintenance — OPS complete ✅
 
-**Date:** 2026-06-17
-**Version:** 0.3.10
+**Date:** 2026-06-18
+**Version:** 0.3.11
 **Next:** Periodic eval, backup smoke tests, and remote publishing when a remote is configured
 
 ---
@@ -47,6 +47,19 @@
 | Verify health, packs, MCP read-only tools, HTTP read endpoints, and Codex config | ✅ Done |
 | Run full validation after entrypoint planning update | ✅ Done (86 tests, ruff clean, ops verify 6/6) |
 | Re-ingest updated project docs and source index | ✅ Done |
+
+---
+
+## MAINT.3 Progress
+
+| Task | Status |
+|------|--------|
+| Extend operational smoke test beyond Codex config | ✅ Done |
+| Audit Claude Code project/user MCP config | ✅ Done |
+| Audit Gemini CLI MCP config | ✅ Done |
+| Configure and audit OpenCode local MCP entry | ✅ Done |
+| Keep MCP config audit read-only and avoid printing env values | ✅ Done |
+| Verify multi-entrypoint config audit | ✅ Done (`ops_verify.py` 9/9, 86 tests, ruff clean) |
 
 ---
 
@@ -167,7 +180,9 @@ See [Verification Results (OPS.2 Knowledge Governance)](#verification-results-op
 - Re-ingestion removes stale chunks and vectors
 - Security: path traversal rejection, unsafe pack ID rejection, sensitive file exclusions
 - CI workflow (GitHub Actions)
-- 85 tests passing, ruff clean
+- 86 tests passing, ruff clean
+- Multi-entrypoint config audit for Codex, Claude Code, Gemini CLI, and
+  OpenCode via `scripts/ops_verify.py`
 - **Runtime integration:** `local-translator-agent` now queries `translator_pack` and
   `local_translator_agent_project` via the read-only HTTP API before translating,
   injecting retrieved terminology/reference translations into prompts; falls back
