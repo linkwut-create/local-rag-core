@@ -15,11 +15,25 @@
 
 ---
 
-## Current Phase: OPS.8 Complete — All OPS phases done ✅
+## Current Phase: Long-Term Maintenance — OPS complete ✅
 
 **Date:** 2026-06-17
-**Version:** 0.3.8
-**Next:** Stable release tag, long-term maintenance
+**Version:** 0.3.9
+**Next:** Periodic eval, backup smoke tests, and remote publishing when a remote is configured
+
+---
+
+## MAINT.1 Progress
+
+| Task | Status |
+|------|--------|
+| Create stable `v0.3.8` tag | ✅ Done |
+| Configure Codex CLI/Desktop MCP entry for `local-rag-core` | ✅ Done |
+| Re-ingest project docs after release-readiness changes | ✅ Done |
+| Fix stale chunk cleanup for symlink-resolved source paths | ✅ Done |
+| Add regression coverage for resolved-path stale cleanup | ✅ Done |
+| Re-ingest affected source-code index files | ✅ Done |
+| Run full validation after maintenance patch | ✅ Done (86 tests, ruff clean, eval 12/12) |
 
 ---
 

@@ -2,11 +2,12 @@ import json
 
 import pytest
 
-from local_rag_core.db.fts import search_keyword
+from local_rag_core.db.fts import search_keyword, store_chunks
 from local_rag_core.db.sqlite import db_session
 from local_rag_core.ingest.markdown_loader import MarkdownLoader
 from local_rag_core.ingest.text_loader import TextLoader
 from local_rag_core.packs.manager import PackManager
+from local_rag_core.schemas import Chunk
 from local_rag_core.vector.zvec_store import SimpleFlatVectorStore
 
 
@@ -224,3 +225,36 @@ def test_reingest_removes_changed_and_deleted_chunks_and_vectors(
     )
     vector_data = json.loads(vector_file.read_text(encoding="utf-8"))
     assert old_ids.isdisjoint(vector_data["ids"])
+
+
+def test_reingest_removes_stale_chunk_when_existing_source_path_resolves_same(
+    temp_db_path, temp_dir
+):
+    manager = PackManager(
+        temp_db_path,
+        vector_store=SimpleFlatVectorStore(temp_db_path.parent / "zvec"),
+    )
+    source_dir = temp_dir / "source"
+    source_dir.mkdir()
+    doc_path = source_dir / "doc.txt"
+    doc_path.write_text("current marker", encoding="utf-8")
+
+    assert manager.ingest_path(doc_path, "path_pack", "pack") == 1
+    stale_source_path = str(source_dir / "." / "doc.txt")
+    store_chunks(
+        temp_db_path,
+        [
+            Chunk(
+                chunk_id="path_pack:stale_same_file",
+                pack_id="path_pack",
+                source_type="pack",
+                text="stale marker",
+                source_path=stale_source_path,
+                created_at="2026-06-18T00:00:00",
+            )
+        ],
+    )
+    assert len(search_keyword(temp_db_path, "stale marker")) == 1
+
+    assert manager.ingest_path(doc_path, "path_pack", "pack") == 0
+    assert search_keyword(temp_db_path, "stale marker") == []

@@ -188,6 +188,10 @@ class PackManager:
             if not source_path:
                 continue
             existing_source = Path(source_path)
+            try:
+                existing_source = existing_source.resolve()
+            except OSError:
+                pass
             if target_path.is_file():
                 is_in_target = existing_source == target_path
             else:

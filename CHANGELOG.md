@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.9 — 2026-06-18 (Maintenance: Source Path Cleanup)
+
+- Fixed stale chunk cleanup when an existing `source_path` and the current
+  ingest target refer to the same real file through different path strings
+  (for example `C:\Users\Zero\local-rag-core` symlinked to
+  `D:\AIProjects\projects\local-rag-core`).
+- Added regression coverage proving re-ingest removes stale chunks whose stored
+  path resolves to the current source file.
+- Re-ingested `local_rag_core_project` documentation through the CLI lifecycle
+  after the v0.3.8 release-readiness and Codex configuration updates.
+- Re-ingested affected `local_rag_core_source` files
+  (`src/local_rag_core/packs/manager.py`, `tests/test_ingest.py`) after the
+  maintenance fix.
+- Validation: 86 tests passing, `ruff check .` clean, fixed retrieval eval
+  12/12 with 100% top-1/top-3/source-type accuracy.
+
 ## 0.3.8 — 2026-06-17 (ModelScope-First Model Download)
 
 - Synced release-readiness metadata: `pyproject.toml` now reports version
