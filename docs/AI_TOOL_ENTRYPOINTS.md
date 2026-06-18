@@ -54,11 +54,11 @@ pipeline tasks debuggable with the same attribution fields.
 
 | Entrypoint | Interface | Default scope | Write behavior | Acceptance check |
 |---|---|---|---|---|
-| Codex desktop | MCP | All enabled packs, scoped by task | No writes | Current session exposes `kb.*`; `codex.cmd mcp get local-rag-core` shows cwd and timeouts |
-| Codex CLI | MCP | All enabled packs, scoped by task | No writes | `E:\npm-global\codex.cmd mcp get local-rag-core` succeeds with active `CODEX_HOME` |
-| Claude Code | MCP | All enabled packs, scoped by task | No writes | Project/user config points to the MCP server; `kb.health`, `kb.search`, `kb.get_chunk` callable after restart |
-| Gemini CLI | MCP | All enabled packs, scoped by task | No writes | User config points to `python -m local_rag_core.interfaces.mcp_server` |
-| OpenCode | MCP config | All enabled packs, scoped by task | No writes | User config points to the same MCP server as Codex |
+| Codex desktop | MCP | All enabled packs, scoped by task | No writes | Current session exposes `kb.*`; configured stdio command passes `initialize` + `tools/list` |
+| Codex CLI | MCP | All enabled packs, scoped by task | No writes | `E:\npm-global\codex.cmd mcp get local-rag-core` succeeds with active `CODEX_HOME`; stdio launch is verified |
+| Claude Code | MCP | All enabled packs, scoped by task | No writes | Project/user config points to the verified MCP Python runtime; `kb.health`, `kb.search`, `kb.get_chunk` callable after restart |
+| Gemini CLI | MCP | All enabled packs, scoped by task | No writes | User config points to the verified MCP Python runtime |
+| OpenCode | MCP config | All enabled packs, scoped by task | No writes | User config points to the same verified MCP server as Codex |
 | local-translator-agent | HTTP read API | `translator_pack`, `local_translator_agent_project` | Writes disabled by default | Translation prompt includes attributed terminology/context and falls back gracefully |
 | Browser extension | HTTP read API plus explicit save endpoint | `browser_saved`, `translator_pack` when translating | Manual save only, token-gated | `/health`, `/search`, `/chunks/{id}` read; no auto-save |
 | local-llm-pipeline | HTTP or MCP | Project packs relevant to routed task | No automatic writes | Router/planner can retrieve attributed project context |
@@ -92,7 +92,9 @@ pytest -q
 `scripts/ops_verify.py` is the entrypoint smoke test. It verifies local health,
 registered pack expectations, MCP read-only tool shape, in-process HTTP read
 endpoints, fixed eval quality, and MCP configuration for Codex, Claude Code,
-Gemini CLI, and OpenCode when the corresponding config files are readable.
+Gemini CLI, and OpenCode when the corresponding config files are readable. It
+also launches the configured stdio MCP server, runs `initialize`, and verifies
+`tools/list` returns only the four read-only `kb.*` tools.
 
 ---
 

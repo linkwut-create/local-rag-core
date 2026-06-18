@@ -17,8 +17,8 @@
 
 ## Current Phase: Long-Term Maintenance — OPS complete ✅
 
-**Date:** 2026-06-18
-**Version:** 0.3.11
+**Date:** 2026-06-19
+**Version:** 0.3.12
 **Next:** Periodic eval, backup smoke tests, and remote publishing when a remote is configured
 
 ---
@@ -60,6 +60,19 @@
 | Configure and audit OpenCode local MCP entry | ✅ Done |
 | Keep MCP config audit read-only and avoid printing env values | ✅ Done |
 | Verify multi-entrypoint config audit | ✅ Done (`ops_verify.py` 9/9, 86 tests, ruff clean) |
+
+---
+
+## MAINT.4 Progress
+
+| Task | Status |
+|------|--------|
+| Add real MCP stdio launch handshake to `ops_verify.py` | ✅ Done |
+| Verify `initialize` + `tools/list` over configured stdio command | ✅ Done |
+| Pin local AI-tool MCP configs to verified absolute Python runtime | ✅ Done |
+| Preserve read-only MCP tool boundary during runtime launch check | ✅ Done |
+| Add focused ops verification tests | ✅ Done |
+| Verify MAINT.4 smoke checks | ✅ Done (`ops_verify.py` 10/10, 88 tests, ruff clean) |
 
 ---
 
@@ -180,9 +193,11 @@ See [Verification Results (OPS.2 Knowledge Governance)](#verification-results-op
 - Re-ingestion removes stale chunks and vectors
 - Security: path traversal rejection, unsafe pack ID rejection, sensitive file exclusions
 - CI workflow (GitHub Actions)
-- 86 tests passing, ruff clean
+- 88 tests passing, ruff clean
 - Multi-entrypoint config audit for Codex, Claude Code, Gemini CLI, and
   OpenCode via `scripts/ops_verify.py`
+- Real MCP stdio launch smoke test (`initialize` + `tools/list`) for the
+  configured local-rag-core server command
 - **Runtime integration:** `local-translator-agent` now queries `translator_pack` and
   `local_translator_agent_project` via the read-only HTTP API before translating,
   injecting retrieved terminology/reference translations into prompts; falls back

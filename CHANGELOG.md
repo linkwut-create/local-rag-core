@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.12 — 2026-06-19 (MCP Stdio Runtime Handshake)
+
+- Added an `mcp_stdio_launch` check to `scripts/ops_verify.py`. The smoke test
+  now starts the configured MCP server over stdio, runs `initialize`, then runs
+  `tools/list` to verify the real client launch path exposes only the four
+  read-only `kb.*` tools.
+- Fixed local AI-tool MCP configs to use the verified absolute Python runtime
+  `C:\Users\Zero\AppData\Local\hermes\hermes-agent\venv\Scripts\python.exe`
+  instead of relying on `python` PATH resolution.
+- Matched the current low-level MCP SDK transport behavior by using
+  newline-delimited JSON-RPC in the smoke test.
+- Added focused tests for absolute `python.exe` config validation and the
+  newline-delimited MCP request encoder.
+- Validation: `scripts/ops_verify.py` passes all 10 checks including stdio
+  launch and fixed eval; `ruff check .` is clean; 88 tests pass.
+
 ## 0.3.11 — 2026-06-18 (Multi-Entrypoint Config Audit)
 
 - Extended `scripts/ops_verify.py` from Codex-only config checking to

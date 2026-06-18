@@ -173,8 +173,12 @@ The MCP server connects `local-rag-core` directly to LLM clients (like Claude De
 
 Run the MCP server directly:
 ```bash
-python -m local_rag_core.interfaces.mcp_server
+C:\Users\Zero\AppData\Local\hermes\hermes-agent\venv\Scripts\python.exe -m local_rag_core.interfaces.mcp_server
 ```
+
+Use a Python runtime that can import both `local_rag_core` and the `mcp` SDK.
+On a migrated machine, update the AI-tool MCP configs to that machine's
+verified Python path.
 
 #### Registered MCP Tools
 1. `kb.health`: Checks database health and indexes (No arguments).
@@ -385,9 +389,9 @@ rag search "automatic query routing" --limit 3 --mode keyword
 rag search "local knowledge library for code assistants" --limit 3 --mode hybrid
 
 # 5. Verify MCP Tool interface (if mcp extra installed)
-python -m local_rag_core.interfaces.mcp_server
+C:\Users\Zero\AppData\Local\hermes\hermes-agent\venv\Scripts\python.exe -m local_rag_core.interfaces.mcp_server
 
 # 6. Verify AI-tool entrypoint readiness
-#    Checks Codex, Claude Code, Gemini CLI, and OpenCode config when readable.
+#    Checks Codex, Claude Code, Gemini CLI, OpenCode config, and stdio launch.
 PYTHONIOENCODING=utf-8 python scripts/ops_verify.py
 ```

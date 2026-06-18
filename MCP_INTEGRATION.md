@@ -21,6 +21,16 @@ are exposed through MCP. Use CLI (`rag ...`) or HTTP API for writes.
 You can register the server at the **project level** (recommended when working
 inside `local-rag-core`) or at the user level.
 
+This Windows machine pins the MCP server to the Python runtime that has
+`local-rag-core` and the `mcp` SDK installed:
+
+```text
+C:\Users\Zero\AppData\Local\hermes\hermes-agent\venv\Scripts\python.exe
+```
+
+When migrating to another machine, replace this with that machine's verified
+Python path and run `python scripts/ops_verify.py --skip-eval`.
+
 ### Project-level config (recommended)
 
 **Config file:** `C:\Users\Zero\local-rag-core\.mcp.json`
@@ -30,7 +40,7 @@ inside `local-rag-core`) or at the user level.
   "mcpServers": {
     "local-rag-core": {
       "type": "stdio",
-      "command": "python",
+      "command": "C:\\Users\\Zero\\AppData\\Local\\hermes\\hermes-agent\\venv\\Scripts\\python.exe",
       "args": ["-m", "local_rag_core.interfaces.mcp_server"],
       "cwd": "C:\\Users\\Zero\\local-rag-core"
     }
@@ -46,7 +56,7 @@ inside `local-rag-core`) or at the user level.
 
 ```json
 "local-rag-core": {
-    "command": "python",
+    "command": "C:\\Users\\Zero\\AppData\\Local\\hermes\\hermes-agent\\venv\\Scripts\\python.exe",
     "args": ["-m", "local_rag_core.interfaces.mcp_server"],
     "cwd": "C:\\Users\\Zero\\local-rag-core"
 }
@@ -65,7 +75,7 @@ inside `local-rag-core`) or at the user level.
 
 ```toml
 [mcp_servers.local-rag-core]
-command = 'python'
+command = "C:\\Users\\Zero\\AppData\\Local\\hermes\\hermes-agent\\venv\\Scripts\\python.exe"
 args = ['-m', 'local_rag_core.interfaces.mcp_server']
 cwd = 'C:\Users\Zero\local-rag-core'
 startup_timeout_sec = 60
@@ -101,7 +111,7 @@ local runtime configuration.
 
 ```json
 "local-rag-core": {
-    "command": "python",
+    "command": "C:\\Users\\Zero\\AppData\\Local\\hermes\\hermes-agent\\venv\\Scripts\\python.exe",
     "args": ["-m", "local_rag_core.interfaces.mcp_server"],
     "cwd": "C:\\Users\\Zero\\local-rag-core"
 }
@@ -115,7 +125,7 @@ local runtime configuration.
 
 ```json
 "local-rag-core": {
-    "command": "python",
+    "command": "C:\\Users\\Zero\\AppData\\Local\\hermes\\hermes-agent\\venv\\Scripts\\python.exe",
     "args": ["-m", "local_rag_core.interfaces.mcp_server"],
     "cwd": "C:\\Users\\Zero\\local-rag-core"
 }
@@ -137,7 +147,7 @@ All configured tools query the same SQLite database and Zvec index. Because:
 Manual start (for testing):
 ```bash
 cd C:\Users\Zero\local-rag-core
-python -m local_rag_core.interfaces.mcp_server
+C:\Users\Zero\AppData\Local\hermes\hermes-agent\venv\Scripts\python.exe -m local_rag_core.interfaces.mcp_server
 ```
 
 The server communicates via stdio (MCP protocol). No network port is opened.

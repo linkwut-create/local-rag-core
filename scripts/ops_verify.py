@@ -6,6 +6,7 @@ This script validates the local knowledge substrate used by AI entrypoints:
 - diagnostics and backend status
 - expected pack availability
 - MCP tool list stays read-only
+- MCP stdio launch path can initialize and list tools
 - HTTP read endpoints work in-process
 - fixed retrieval eval remains green
 - AI tool configs contain usable local-rag-core MCP entries when present
@@ -18,6 +19,7 @@ import asyncio
 import json
 import os
 import re
+import shutil
 import sys
 from pathlib import Path
 from typing import Any
@@ -62,6 +64,8 @@ EXPECTED_PACKS = {
 }
 MCP_SERVER_ID = "local-rag-core"
 MCP_MODULE = "local_rag_core.interfaces.mcp_server"
+MCP_PROTOCOL_VERSION = "2024-11-05"
+MCP_STDIO_TIMEOUT_SEC = 30.0
 
 
 def check(name: str, ok: bool, detail: str) -> dict[str, Any]:
@@ -116,6 +120,141 @@ def check_mcp_tools() -> dict[str, Any]:
         f"extra={extra or 'none'} forbidden={forbidden or 'none'}"
     )
     return check("mcp_read_only_tools", ok, detail)
+
+
+def _mcp_line(payload: dict[str, Any]) -> bytes:
+    body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
+    return f"{body}\n".encode()
+
+
+async def _read_mcp_line(
+    reader: asyncio.StreamReader,
+    timeout_sec: float,
+) -> dict[str, Any]:
+    line = await asyncio.wait_for(reader.readline(), timeout=timeout_sec)
+    if not line:
+        raise RuntimeError("MCP server closed stdout before sending a response")
+    return json.loads(line.decode("utf-8"))
+
+
+async def _read_stderr_excerpt(
+    proc: asyncio.subprocess.Process,
+    timeout_sec: float = 1.0,
+) -> str:
+    if proc.stderr is None:
+        return ""
+    try:
+        data = await asyncio.wait_for(proc.stderr.read(4096), timeout=timeout_sec)
+    except TimeoutError:
+        return ""
+    return data.decode("utf-8", errors="replace").strip()
+
+
+async def _mcp_stdio_tool_names(
+    command: str,
+    args: list[str],
+    cwd: Path,
+    timeout_sec: float = MCP_STDIO_TIMEOUT_SEC,
+) -> list[str]:
+    proc = await asyncio.create_subprocess_exec(
+        command,
+        *args,
+        cwd=str(cwd),
+        stdin=asyncio.subprocess.PIPE,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    try:
+        if proc.stdin is None or proc.stdout is None:
+            raise RuntimeError("failed to open MCP stdio pipes")
+
+        init_request = {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+                "protocolVersion": MCP_PROTOCOL_VERSION,
+                "capabilities": {},
+                "clientInfo": {"name": "local-rag-core-ops-verify", "version": "1.0"},
+            },
+        }
+        proc.stdin.write(_mcp_line(init_request))
+        await asyncio.wait_for(proc.stdin.drain(), timeout=timeout_sec)
+        init_response = await _read_mcp_line(proc.stdout, timeout_sec)
+        if "error" in init_response:
+            raise RuntimeError(f"initialize failed: {init_response['error']}")
+
+        initialized = {"jsonrpc": "2.0", "method": "notifications/initialized"}
+        proc.stdin.write(_mcp_line(initialized))
+        await asyncio.wait_for(proc.stdin.drain(), timeout=timeout_sec)
+
+        list_request = {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}
+        proc.stdin.write(_mcp_line(list_request))
+        await asyncio.wait_for(proc.stdin.drain(), timeout=timeout_sec)
+        list_response = await _read_mcp_line(proc.stdout, timeout_sec)
+        if "error" in list_response:
+            raise RuntimeError(f"tools/list failed: {list_response['error']}")
+
+        tools = list_response.get("result", {}).get("tools", [])
+        if not isinstance(tools, list):
+            raise RuntimeError("tools/list result did not contain a tools list")
+        return [str(tool.get("name", "")) for tool in tools if isinstance(tool, dict)]
+    except Exception:
+        stderr_excerpt = await _read_stderr_excerpt(proc)
+        if stderr_excerpt:
+            raise RuntimeError(f"MCP stdio launch failed; stderr={stderr_excerpt}") from None
+        raise
+    finally:
+        if proc.returncode is None:
+            proc.terminate()
+            try:
+                await asyncio.wait_for(proc.wait(), timeout=5)
+            except TimeoutError:
+                proc.kill()
+                await proc.wait()
+
+
+def _canonical_mcp_launch(repo_root: Path) -> tuple[str, list[str], Path, str]:
+    config_path = repo_root / ".mcp.json"
+    if config_path.exists():
+        entry, error = _entry_from_mcp_json(config_path)
+        if error is None and entry is not None:
+            command = str(entry.get("command", "python"))
+            args = [str(arg) for arg in entry.get("args", [])]
+            cwd = Path(str(entry.get("cwd", repo_root)))
+            return command, args, cwd, str(config_path)
+
+    return sys.executable or "python", ["-m", MCP_MODULE], repo_root, "fallback"
+
+
+def check_mcp_stdio_launch(repo_root: Path) -> dict[str, Any]:
+    command, args, cwd, source = _canonical_mcp_launch(repo_root)
+    if shutil.which(command) is None and not Path(command).exists():
+        return check(
+            "mcp_stdio_launch",
+            False,
+            f"source={source} command not found: {command}",
+        )
+
+    try:
+        names = set(asyncio.run(_mcp_stdio_tool_names(command, args, cwd)))
+    except Exception as exc:
+        return check("mcp_stdio_launch", False, f"source={source} error={exc}")
+
+    missing = sorted(EXPECTED_MCP_TOOLS - names)
+    extra = sorted(names - EXPECTED_MCP_TOOLS)
+    forbidden = sorted(
+        name
+        for name in names
+        for token in FORBIDDEN_MCP_TOKENS
+        if token in name.lower()
+    )
+    ok = not missing and not extra and not forbidden
+    detail = (
+        f"source={source} tools={sorted(names)} missing={missing or 'none'} "
+        f"extra={extra or 'none'} forbidden={forbidden or 'none'}"
+    )
+    return check("mcp_stdio_launch", ok, detail)
 
 
 def check_http_read_endpoints() -> dict[str, Any]:
@@ -182,7 +321,8 @@ def _validate_mcp_entry(entry: dict[str, Any]) -> tuple[bool, str]:
     command = entry.get("command")
     args = entry.get("args")
     cwd = entry.get("cwd")
-    has_command = isinstance(command, str) and command.lower().endswith("python")
+    command_name = str(command).replace("/", "\\").rsplit("\\", 1)[-1].lower()
+    has_command = isinstance(command, str) and command_name in {"python", "python.exe"}
     has_module = isinstance(args, list) and MCP_MODULE in [str(arg) for arg in args]
     has_cwd = isinstance(cwd, str) and "local-rag-core" in cwd
     ok = has_command and has_module and has_cwd
@@ -321,6 +461,7 @@ def main() -> int:
         check_health(),
         check_packs(),
         check_mcp_tools(),
+        check_mcp_stdio_launch(REPO_ROOT),
         check_http_read_endpoints(),
         check_codex_config(),
         check_claude_config(REPO_ROOT),
