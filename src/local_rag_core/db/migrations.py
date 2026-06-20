@@ -137,6 +137,27 @@ def run_migrations(conn: sqlite3.Connection) -> None:
     );
     """)
 
+    # schema_version metadata table
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS schema_version (
+        id INTEGER PRIMARY KEY CHECK(id = 1),
+        version INTEGER NOT NULL,
+        upgraded_at TEXT NOT NULL,
+        description TEXT
+    );
+    """)
+
+    # Insert initial version if not present
+    existing = conn.execute(
+        "SELECT version FROM schema_version WHERE id = 1"
+    ).fetchone()
+    if not existing:
+        from datetime import UTC, datetime
+        conn.execute(
+            "INSERT INTO schema_version (id, version, upgraded_at, description) VALUES (?, ?, ?, ?)",
+            (1, 1, datetime.now(UTC).isoformat(), "Initial schema"),
+        )
+
     # audit_log table
     conn.execute("""
     CREATE TABLE IF NOT EXISTS audit_log (

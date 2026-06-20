@@ -55,6 +55,35 @@ def health():
         typer.echo(f"System Health: ERROR ({e})", err=True)
         raise typer.Exit(code=1)
 
+
+@app.command("integrity")
+def integrity_check(
+    deep: bool = typer.Option(
+        False, "--deep", help="Also verify Zvec collections and chunk/vector consistency."
+    ),
+):
+    """Run integrity checks on the knowledge base.
+
+    Checks SQLite integrity, orphan chunks, duplicate IDs, pack paths,
+    manifest validity, and source types. With --deep, also verifies
+    Zvec collections.
+    """
+
+    from local_rag_core.diagnostics import check_integrity
+
+    result = check_integrity(DB_PATH, deep=deep)
+
+    typer.echo(f"Integrity: {'OK' if result['ok'] else 'FAILED'}")
+    typer.echo()
+    for check in result["checks"]:
+        status_icon = "[OK]" if check["ok"] else "[FAIL]"
+        typer.echo(f"  {status_icon} {check['check']}: {check['detail']}")
+    typer.echo()
+    typer.echo(result["summary"])
+
+    if not result["ok"]:
+        raise typer.Exit(code=1)
+
 @pack_app.command("list")
 def pack_list():
     """Lists all registered packs and private knowledge bases."""
