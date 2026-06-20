@@ -15,11 +15,11 @@
 
 ---
 
-## Current Phase: Long-Term Maintenance — OPS complete ✅
+## Current Phase: Stable Maintenance — Personal Stable Release — OPS complete ✅
 
 **Date:** 2026-06-19
 **Version:** 0.3.13
-**Next:** Execute STABLE_HARDENING_PLAN (see docs/plans/STABLE_HARDENING_PLAN.md)
+**Next:** Formal knowledge onboarding (see docs/plans/KNOWLEDGE_ONBOARDING_PLAN.md) Execute STABLE_HARDENING_PLAN (see docs/plans/STABLE_HARDENING_PLAN.md)
 
 ---
 
@@ -33,7 +33,7 @@ Git remote and artifact separation, long-term ops automation, and final stable r
 
 **Current stage:** HARD.8 (Final Stable Acceptance) — COMPLETE
 
-All 8 hardening stages complete. **Next:** Periodic maintenance per HARDENING_PLAN.
+All 8 hardening stages complete. **Next:** Formal knowledge onboarding (see docs/plans/KNOWLEDGE_ONBOARDING_PLAN.md) Periodic maintenance per HARDENING_PLAN.
 
 ---
 
@@ -994,3 +994,17 @@ See **docs/plans/REMAINING_WORK_PLAN.md** for remaining work items across
 12 categories beyond the OPS phase.
 
 See **OPS_PLAN.md** for the full OPS phase roadmap and verification records.
+
+
+## Final Stable Release (2026-06-20)
+
+- **Version:** 0.4.0
+- **Tag:** v0.4.0-personal-stable
+- **Tests:** 101 passed
+- **Backends:** bge-m3 + Zvec + BGE-Reranker (all real)
+- **Strict readiness:** True
+- **Integrity:** 7/7 OK
+- **Backup:** exports/personal-backups/
+- **External bundle:** D:/AIProjects/cache/local-rag-core-20260620.bundle
+- **Path audit:** All paths normalized to D:/AIProjects
+- **Next phase:** Formal knowledge onboarding
