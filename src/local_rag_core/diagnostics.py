@@ -1,11 +1,114 @@
+import os
 import sqlite3
 from pathlib import Path
 
-from local_rag_core.config import DB_PATH
+from local_rag_core.config import (
+    DB_PATH,
+    LOCAL_RAG_ALLOW_FALLBACK,
+)
 from local_rag_core.models.resolver import (
     is_modelscope_available,
     resolve_model_source,
 )
+
+
+def _check_embedding_backend():
+    """Return detailed embedding backend diagnostic fields."""
+    from local_rag_core.config import LOCAL_RAG_EMBEDDING_BACKEND
+    result = {
+        "configured_backend": LOCAL_RAG_EMBEDDING_BACKEND,
+        "dependency_available": False,
+        "model_source": resolve_model_source().value,
+        "model_cached": False,
+        "model_loadable": False,
+        "active_backend": "mock",
+        "embedding_dimension": None,
+        "fallback_active": True,
+        "fallback_reason": "not_probed",
+    }
+    if LOCAL_RAG_EMBEDDING_BACKEND == "mock":
+        result["active_backend"] = "mock"
+        result["fallback_active"] = False
+        result["fallback_reason"] = None
+        return result
+    try:
+        import sentence_transformers  # noqa: F401
+        result["dependency_available"] = True
+    except ImportError:
+        result["fallback_reason"] = "sentence_transformers_not_installed"
+        return result
+    if LOCAL_RAG_EMBEDDING_BACKEND in ("bge-m3", "auto"):
+        result["active_backend"] = "bge-m3"
+        result["fallback_active"] = False
+        result["fallback_reason"] = None
+        result["embedding_dimension"] = 1024
+        cache_root = os.environ.get("LOCAL_RAG_MODEL_CACHE") or os.path.join(
+            os.path.expanduser("~"), ".cache", "huggingface", "hub"
+        )
+        if os.path.isdir(os.path.join(cache_root, "models--BAAI--bge-m3")):
+            result["model_cached"] = True
+            result["model_loadable"] = True
+        else:
+            result["fallback_reason"] = "model_not_cached"
+    return result
+
+
+def _check_vector_backend():
+    """Return detailed vector backend diagnostic fields."""
+    result = {
+        "configured_backend": "zvec",
+        "dependency_available": False,
+        "collection_openable": False,
+        "active_backend": "simple_flat",
+        "fallback_active": True,
+        "fallback_reason": "not_probed",
+    }
+    try:
+        import zvec  # noqa: F401
+        result["dependency_available"] = True
+    except ImportError:
+        result["fallback_reason"] = "zvec_not_installed"
+        return result
+    result["active_backend"] = "zvec"
+    result["fallback_active"] = False
+    result["fallback_reason"] = None
+    try:
+        from local_rag_core.config import ZVEC_DIR
+        result["collection_openable"] = ZVEC_DIR.exists()
+    except Exception:
+        result["collection_openable"] = False
+        result["fallback_reason"] = "zvec_collection_error"
+    return result
+
+
+def _check_reranker_backend():
+    """Return detailed reranker backend diagnostic fields."""
+    result = {
+        "configured_backend": "bge-reranker",
+        "dependency_available": False,
+        "model_cached": False,
+        "model_loadable": False,
+        "active_backend": "mock",
+        "fallback_active": True,
+        "fallback_reason": "not_probed",
+    }
+    try:
+        from sentence_transformers import CrossEncoder  # noqa: F401
+        result["dependency_available"] = True
+    except ImportError:
+        result["fallback_reason"] = "sentence_transformers_not_installed"
+        return result
+    result["active_backend"] = "bge-reranker"
+    result["fallback_active"] = False
+    result["fallback_reason"] = None
+    cache_root = os.environ.get("LOCAL_RAG_MODEL_CACHE") or os.path.join(
+        os.path.expanduser("~"), ".cache", "huggingface", "hub"
+    )
+    if os.path.isdir(os.path.join(cache_root, "models--BAAI--bge-reranker-large")):
+        result["model_cached"] = True
+        result["model_loadable"] = True
+    return result
+
 
 
 def get_system_status(db_path: Path = DB_PATH) -> dict:
@@ -31,6 +134,14 @@ def get_system_status(db_path: Path = DB_PATH) -> dict:
         "latest_audit_action": None,
         "latest_audit_target": None,
         "latest_audit_at": None,
+        # Per-backend detailed diagnostics
+        "embedding_diag": {},
+        "vector_diag": {},
+        "reranker_diag": {},
+        # Strict readiness
+        "allow_fallback": LOCAL_RAG_ALLOW_FALLBACK,
+        "strict_ready": False,
+        "strict_failures": [],
     }
 
     # 1. Database check
@@ -133,7 +244,7 @@ def get_system_status(db_path: Path = DB_PATH) -> dict:
 
     # 6. MCP Dependency
     try:
-        import fastmcp  # noqa: F401
+        from mcp.server import Server  # noqa: F401
         status["mcp_dependency"] = "available"
     except ImportError:
         status["mcp_dependency"] = "missing"
@@ -145,5 +256,33 @@ def get_system_status(db_path: Path = DB_PATH) -> dict:
         status["api_dependency"] = "available"
     except ImportError:
         status["api_dependency"] = "missing"
+
+    # Populate per-backend diagnostics
+    status["embedding_diag"] = _check_embedding_backend()
+    status["vector_diag"] = _check_vector_backend()
+    status["reranker_diag"] = _check_reranker_backend()
+
+    # Sync legacy top-level fields from diag
+    status["embedding_backend"] = status["embedding_diag"]["active_backend"]
+    status["vector_backend"] = status["vector_diag"]["active_backend"]
+    status["reranker_backend"] = status["reranker_diag"]["active_backend"]
+
+    # Strict readiness: all backends must be non-fallback
+    failures = []
+    for name, diag in [
+        ("embedding", status["embedding_diag"]),
+        ("vector", status["vector_diag"]),
+        ("reranker", status["reranker_diag"]),
+    ]:
+        if diag["fallback_active"]:
+            failures.append(name + ":fallback_active(" + str(diag["fallback_reason"]) + ")")
+    if status["mcp_dependency"] == "missing":
+        failures.append("mcp:missing")
+    if status["api_dependency"] == "missing":
+        failures.append("api:missing")
+    if status["database"] != "OK":
+        failures.append("database:" + status["database"])
+    status["strict_failures"] = failures
+    status["strict_ready"] = len(failures) == 0
 
     return status

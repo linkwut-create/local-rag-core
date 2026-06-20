@@ -65,3 +65,10 @@ USE_MODELSCOPE: bool = os.getenv(
     "USE_MODELSCOPE",
     "false",
 ).lower() in {"1", "true", "yes"}
+
+# When false, the system must refuse to use mock/simple_flat fallbacks.
+# In production (strict) mode, set this to false so fallback is never silent.
+LOCAL_RAG_ALLOW_FALLBACK: bool = os.getenv(
+    "LOCAL_RAG_ALLOW_FALLBACK",
+    "true",
+).lower() in {"1", "true", "yes"}
