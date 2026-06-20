@@ -52,3 +52,96 @@ def test_cli_health_prints_operational_counts(temp_db_path: Path, monkeypatch) -
     assert "Disabled packs: 1" in result.stdout
     assert 'Pack status counts: {"disabled": 1}' in result.stdout
     assert 'Pack source type counts: {"pack": 1}' in result.stdout
+
+def test_strict_readiness_passes_with_real_backends(temp_db_path):
+    """strict_ready is True when all backends are non-fallback."""
+    from local_rag_core.diagnostics import get_system_status
+    status = get_system_status(temp_db_path)
+    assert status["strict_ready"] is True
+    assert status["strict_failures"] == []
+
+
+def test_strict_readiness_fails_with_mock_embedding(temp_db_path, monkeypatch):
+    """strict_ready is False when embedding is mock."""
+    import local_rag_core.diagnostics as diag
+    original = diag._check_embedding_backend
+
+    def mock_embedding_diag():
+        d = original()
+        d["active_backend"] = "mock"
+        d["fallback_active"] = True
+        d["fallback_reason"] = "mock_forced"
+        return d
+
+    monkeypatch.setattr(diag, "_check_embedding_backend", mock_embedding_diag)
+    status = diag.get_system_status(temp_db_path)
+    assert status["strict_ready"] is False
+    assert any("embedding" in f for f in status["strict_failures"])
+
+
+def test_strict_readiness_fails_with_mock_reranker(temp_db_path, monkeypatch):
+    """strict_ready is False when reranker is mock."""
+    import local_rag_core.diagnostics as diag
+
+    def mock_reranker_diag():
+        return {
+            "configured_backend": "bge-reranker", "dependency_available": False,
+            "model_cached": False, "model_loadable": False,
+            "active_backend": "mock", "fallback_active": True,
+            "fallback_reason": "sentence_transformers_not_installed",
+        }
+
+    monkeypatch.setattr(diag, "_check_reranker_backend", mock_reranker_diag)
+    status = diag.get_system_status(temp_db_path)
+    assert status["strict_ready"] is False
+    assert any("reranker" in f for f in status["strict_failures"])
+
+
+def test_fallback_reason_is_reported(temp_db_path, monkeypatch):
+    """fallback_reason is present in strict_failures."""
+    import local_rag_core.diagnostics as diag
+
+    def mock_vec_diag():
+        return {
+            "configured_backend": "zvec", "dependency_available": False,
+            "collection_openable": False, "active_backend": "simple_flat",
+            "fallback_active": True, "fallback_reason": "zvec_not_installed",
+        }
+
+    monkeypatch.setattr(diag, "_check_vector_backend", mock_vec_diag)
+    status = diag.get_system_status(temp_db_path)
+    failures = status["strict_failures"]
+    assert any("zvec_not_installed" in f for f in failures)
+
+
+def test_cli_health_strict_exits_nonzero_on_failure(temp_db_path, monkeypatch):
+    """CLI health --strict exits 1 when strict readiness fails."""
+    from typer.testing import CliRunner
+
+    import local_rag_core.diagnostics as diag
+    import local_rag_core.interfaces.cli as cli_mod
+
+    monkeypatch.setattr(cli_mod, "DB_PATH", temp_db_path)
+
+    def mock_vec_diag():
+        return {
+            "configured_backend": "zvec", "dependency_available": False,
+            "collection_openable": False, "active_backend": "simple_flat",
+            "fallback_active": True, "fallback_reason": "zvec_not_installed",
+        }
+
+    monkeypatch.setattr(diag, "_check_vector_backend", mock_vec_diag)
+    result = CliRunner().invoke(cli_mod.app, ["health", "--strict"])
+    assert result.exit_code == 1
+
+
+def test_cli_health_strict_passes_with_real_backends(temp_db_path, monkeypatch):
+    """CLI health --strict exits 0 when all backends are real."""
+    from typer.testing import CliRunner
+
+    import local_rag_core.interfaces.cli as cli_mod
+    monkeypatch.setattr(cli_mod, "DB_PATH", temp_db_path)
+    result = CliRunner().invoke(cli_mod.app, ["health", "--strict"])
+    assert result.exit_code == 0
+    assert "Strict ready: True" in result.stdout or "All strict checks passed" in result.stdout
+

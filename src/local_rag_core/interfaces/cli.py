@@ -13,15 +13,24 @@ pack_app = typer.Typer(help="Manage documentation packs and private knowledge ba
 app.add_typer(pack_app, name="pack")
 project_app = typer.Typer(help="Manage local code projects in knowledge base")
 app.add_typer(project_app, name="project")
-
 @app.command("health")
-def health():
-    """Checks the health of the database and index systems."""
+def health(
+    strict: bool = typer.Option(
+        False, "--strict",
+        help="Require all backends to be real (non-fallback). Exits non-zero on fallback.",
+    ),
+):
+    """Checks the health of the database and index systems.
+
+    With --strict, verifies no mock/simple_flat fallback is active,
+    MCP/API dependencies are available, and database is OK.
+    Exits with code 1 if strict readiness fails.
+    """
     try:
         init_db(DB_PATH)
         from local_rag_core.diagnostics import get_system_status
         status = get_system_status(DB_PATH)
-        
+
         typer.echo(f"Database: {status['database']}")
         typer.echo(f"FTS5: {status['fts5']}")
         typer.echo(f"Embedding backend: {status['embedding_backend']}")
@@ -51,9 +60,137 @@ def health():
         typer.echo(f"Latest audit action: {status['latest_audit_action']}")
         typer.echo(f"Latest audit target: {status['latest_audit_target']}")
         typer.echo(f"Latest audit at: {status['latest_audit_at']}")
+
+        if strict:
+            typer.echo()
+            typer.echo("--- Strict Readiness ---")
+            for name in ["embedding_diag", "vector_diag", "reranker_diag"]:
+                diag = status.get(name, {})
+                if diag:
+                    for k, v in diag.items():
+                        typer.echo(f"  {name}.{k}: {v}")
+            typer.echo(f"Allow fallback: {status.get('allow_fallback', 'N/A')}")
+            typer.echo(f"Strict ready: {status.get('strict_ready', False)}")
+            failures = status.get("strict_failures", [])
+            if failures:
+                typer.echo(f"Strict failures: {failures}")
+                raise typer.Exit(code=1)
+            typer.echo("All strict checks passed.")
+
+    except typer.Exit:
+        raise
     except Exception as e:
         typer.echo(f"System Health: ERROR ({e})", err=True)
         raise typer.Exit(code=1)
+
+
+@app.command("paths")
+def paths(
+    audit: bool = typer.Option(False, "--audit", help="Audit all stored paths for portability issues."),
+    remap_from: str = typer.Option(None, "--from", help="Old path prefix to remap."),
+    remap_to: str = typer.Option(None, "--to", help="New path prefix for remapping."),
+    dry_run: bool = typer.Option(True, "--dry-run/--apply", help="Preview changes without writing."),
+):
+    """Audit and remap pack paths for cross-machine portability.
+
+    Examples:
+        rag paths --audit
+        rag paths --from "C:/old/root" --to "D:/new/root" --dry-run
+        rag paths --from "C:/old/root" --to "D:/new/root" --apply
+    """
+    import sqlite3
+    conn = sqlite3.connect(str(DB_PATH))
+    conn.row_factory = sqlite3.Row
+
+    if audit:
+        typer.echo("=== Path Audit ===")
+        typer.echo()
+        packs = conn.execute("SELECT pack_id, path, source_type FROM packs ORDER BY pack_id").fetchall()
+        paths_found = {}
+        for p in packs:
+            prefix = str(Path(p["path"]).anchor) if p["path"] else "(none)"
+            paths_found[prefix] = paths_found.get(prefix, 0) + 1
+            typer.echo(f"  {p['pack_id']:40s} {p['source_type']:20s} {p['path']}")
+
+        typer.echo()
+        typer.echo("Path root distribution:")
+        for root, count in sorted(paths_found.items()):
+            typer.echo(f"  {root}: {count} packs")
+
+        # Also audit source_path in chunks
+        distinct_roots = conn.execute(
+            "SELECT DISTINCT source_path FROM chunks WHERE source_path IS NOT NULL LIMIT 200"
+        ).fetchall()
+        roots = set()
+        for r in distinct_roots:
+            sp = r["source_path"]
+            if sp:
+                try:
+                    roots.add(str(Path(sp).anchor))
+                except Exception:
+                    roots.add("(unparseable)")
+        typer.echo()
+        typer.echo(f"Source path roots in chunks: {sorted(roots)}")
+        conn.close()
+        return
+
+    if remap_from and remap_to:
+        # Path already imported at module level
+        remap_from = str(Path(remap_from))
+        remap_to = str(Path(remap_to))
+
+        # Count affected rows
+        pack_count = conn.execute(
+            "SELECT count(*) FROM packs WHERE path LIKE ?",
+            (remap_from + "%",),
+        ).fetchone()[0]
+        chunk_count = conn.execute(
+            "SELECT count(*) FROM chunks WHERE source_path LIKE ?",
+            (remap_from + "%",),
+        ).fetchone()[0]
+
+        typer.echo(f"Remap: {remap_from} -> {remap_to}")
+        typer.echo(f"  Packs affected: {pack_count}")
+        typer.echo(f"  Chunks affected: {chunk_count}")
+        typer.echo(f"  Mode: {'DRY-RUN' if dry_run else 'APPLY'}")
+
+        if dry_run:
+            # Show sample changes
+            sample_packs = conn.execute(
+                "SELECT pack_id, path FROM packs WHERE path LIKE ? LIMIT 5",
+                (remap_from + "%",),
+            ).fetchall()
+            for sp in sample_packs:
+                new_path = sp["path"].replace(remap_from, remap_to, 1)
+                typer.echo(f"  {sp['pack_id']}: {sp['path']} -> {new_path}")
+            typer.echo("  (dry-run: no changes made)")
+        else:
+            # Create backup first
+            import shutil
+            backup_path = DB_PATH.with_suffix(".sqlite.bak")
+            shutil.copy2(DB_PATH, backup_path)
+            typer.echo(f"  Backup created: {backup_path}")
+
+            # Apply remapping
+            conn.execute("PRAGMA foreign_keys = OFF")
+            conn.execute(
+                "UPDATE packs SET path = REPLACE(path, ?, ?) WHERE path LIKE ?",
+                (remap_from, remap_to, remap_from + "%"),
+            )
+            conn.execute(
+                "UPDATE chunks SET source_path = REPLACE(source_path, ?, ?) WHERE source_path LIKE ?",
+                (remap_from, remap_to, remap_from + "%"),
+            )
+            conn.execute("PRAGMA foreign_keys = ON")
+            conn.commit()
+            typer.echo("  Remapping applied.")
+
+        conn.close()
+        return
+
+    # Default: show usage
+    typer.echo("Usage: rag paths --audit | rag paths --from OLD --to NEW [--dry-run|--apply]")
+    conn.close()
 
 
 @app.command("integrity")
@@ -373,3 +510,5 @@ def run_rag_project():
 
 if __name__ == "__main__":
     app()
+
+

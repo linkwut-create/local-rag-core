@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Run local-rag-core operational smoke checks.
 
 This script validates the local knowledge substrate used by AI entrypoints:
@@ -105,6 +105,17 @@ def check_health() -> dict[str, Any]:
         f"missing_observability={missing_observability or 'none'}"
     )
     return check("health", ok, detail)
+
+
+
+def check_strict_readiness() -> dict[str, Any]:
+    """Verify strict readiness — no fallback allowed in production."""
+    from local_rag_core.diagnostics import get_system_status
+    status = get_system_status()
+    ok = status.get("strict_ready", False)
+    failures = status.get("strict_failures", [])
+    detail = "strict_ready=" + str(ok) + " failures=" + str(failures) if failures else "strict_ready=True"
+    return check("strict_readiness", ok, detail)
 
 
 def check_packs() -> dict[str, Any]:
@@ -476,6 +487,7 @@ def main() -> int:
     args = parser.parse_args()
 
     results = [
+        check_strict_readiness(),
         check_health(),
         check_packs(),
         check_mcp_tools(),
@@ -499,3 +511,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
