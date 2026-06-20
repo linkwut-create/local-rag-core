@@ -18,7 +18,7 @@
 ## Current Phase: Stable Maintenance — Personal Stable Release — OPS complete ✅
 
 **Date:** 2026-06-19
-**Version:** 0.3.13
+**Version:** 0.4.0
 **Next:** Formal knowledge onboarding (see docs/plans/KNOWLEDGE_ONBOARDING_PLAN.md) Execute STABLE_HARDENING_PLAN (see docs/plans/STABLE_HARDENING_PLAN.md)
 
 ---

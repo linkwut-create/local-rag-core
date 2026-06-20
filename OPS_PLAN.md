@@ -151,7 +151,7 @@ bge-m3 semantic embedding verification
   均返回正确 pack
 - 提交 OPS.2 commit
 
-### OPS.3：真实工作流嵌入 ← NEXT
+### OPS.3：真实工作流嵌入 ✅ DONE (2026-06-16)
 
 **目标：** 让 local-rag-core 开始真正影响日常开发。
 
