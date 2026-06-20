@@ -68,6 +68,27 @@ async def test_mcp_list_packs_tool(mcp_db, temp_dir):
     assert packs[0]["status"] == "enabled"
 
 
+
+@pytest.mark.anyio
+async def test_mcp_exposes_exact_read_only_tool_set(mcp_db):
+    """Verify MCP exposes EXACTLY four read-only tools -- no more, no less."""
+    tools = await mcp_server.list_tools()
+    tool_names = {t.name for t in tools}
+    expected_names = {"kb.health", "kb.list_packs", "kb.search", "kb.get_chunk"}
+    assert tool_names == expected_names, (
+        f"MCP tool set mismatch: got {sorted(tool_names)}, expected {sorted(expected_names)}"
+    )
+
+    # Verify no write tools are present
+    forbidden_verbs = [
+        "ingest", "import", "export", "delete", "remove",
+        "reindex", "write", "download", "project",
+    ]
+    for tool_name in tool_names:
+        for verb in forbidden_verbs:
+            assert verb not in tool_name, (
+                f"Forbidden verb '{verb}' found in MCP tool name: {tool_name}"
+            )
 @pytest.mark.anyio
 async def test_mcp_search_and_get_chunk(mcp_db, temp_dir):
     """Test search and retrieve chunk tools via MCP."""

@@ -244,3 +244,64 @@ def test_api_rejects_invalid_project_id_as_client_error(
 
     assert response.status_code == 400
     assert "pack_id" in response.json()["detail"]
+
+# HARD.3 auth tests added below
+
+def test_api_write_endpoints_reject_no_auth(temp_db_path, temp_dir, monkeypatch):
+    monkeypatch.setattr(api, "DB_PATH", temp_db_path)
+    monkeypatch.setattr(api, "API_TOKEN", "sk-test-123")
+    monkeypatch.setattr(api, "API_ALLOWED_ROOTS", (temp_dir.resolve(),))
+    from fastapi.testclient import TestClient
+    c = TestClient(api.app)
+    paths = ["/packs/x/enable", "/packs/x/disable"]
+    for p in paths:
+        r = c.post(p)
+        assert r.status_code in (401, 403, 503)
+
+
+def test_api_wrong_credential_rejected(temp_db_path, temp_dir, monkeypatch):
+    monkeypatch.setattr(api, "DB_PATH", temp_db_path)
+    monkeypatch.setattr(api, "API_TOKEN", "correct-one")
+    monkeypatch.setattr(api, "API_ALLOWED_ROOTS", (temp_dir.resolve(),))
+    from fastapi.testclient import TestClient
+    c = TestClient(api.app, headers={"X-Local-RAG-Token": "wrong-one"})
+    for path in ["/packs/x/enable", "/packs/x/disable"]:
+        r = c.post(path)
+        assert r.status_code in (401, 403, 503)
+    r = c.post("/packs/build", json={"pack_id": "x", "source_dir": str(temp_dir), "name": "X"})
+    assert r.status_code in (401, 403, 503)
+    r = c.post("/project/ingest", json={"path": str(temp_dir), "project": "p"})
+    assert r.status_code in (401, 403, 503)
+
+
+def test_api_unauthorized_no_side_effects(temp_db_path, temp_dir, monkeypatch):
+    monkeypatch.setattr(api, "DB_PATH", temp_db_path)
+    monkeypatch.setattr(api, "API_TOKEN", "real-one")
+    monkeypatch.setattr(api, "API_ALLOWED_ROOTS", (temp_dir.resolve(),))
+    from fastapi.testclient import TestClient
+
+    from local_rag_core.db.sqlite import db_session
+    c = TestClient(api.app)
+    with db_session(temp_db_path) as conn:
+        pb = conn.execute("SELECT count(*) FROM packs").fetchone()[0]
+        cb = conn.execute("SELECT count(*) FROM chunks").fetchone()[0]
+    src = temp_dir / "nofx"
+    src.mkdir()
+    (src / "d.txt").write_text("test", encoding="utf-8")
+    c.post("/packs/build", json={"pack_id": "nofx", "source_dir": str(src), "name": "N"})
+    c.post("/project/ingest", json={"path": str(src), "project": "nofx_p"})
+    with db_session(temp_db_path) as conn:
+        pa = conn.execute("SELECT count(*) FROM packs").fetchone()[0]
+        ca = conn.execute("SELECT count(*) FROM chunks").fetchone()[0]
+    assert pa == pb
+    assert ca == cb
+
+
+def test_api_no_credential_configured_is_safe(temp_db_path, temp_dir, monkeypatch):
+    monkeypatch.setattr(api, "DB_PATH", temp_db_path)
+    monkeypatch.setattr(api, "API_TOKEN", None)
+    monkeypatch.setattr(api, "API_ALLOWED_ROOTS", (temp_dir.resolve(),))
+    from fastapi.testclient import TestClient
+    c = TestClient(api.app)
+    r = c.post("/project/ingest", json={"path": str(temp_dir), "project": "s"}, headers={"X-Local-RAG-Token": "any"})
+    assert r.status_code == 503
