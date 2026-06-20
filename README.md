@@ -310,7 +310,7 @@ Embedding backend: bge-m3     # sentence-transformers available and model loaded
 Model source: auto            # auto / modelscope / huggingface
 ModelScope available: false   # true when modelscope package is installed
 Registered packs: 8
-Indexed chunks: 5190
+Indexed chunks: 5193
 Disabled packs: 0
 Pack status counts: {"enabled": 8}
 Pack source type counts: {"pack": 4, "private_project": 3, "source_code_index": 1}

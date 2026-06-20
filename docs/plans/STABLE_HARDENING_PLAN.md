@@ -192,15 +192,15 @@ Claude Code / Codex / Gemini 接入可周期验收
 # 6. 阶段总览
 
 ```text
-HARD.0  基线冻结与事实审计         <- COMPLETE (2026-06-20)
-HARD.1  依赖、安装与 CI 可复现     <- NEXT
-HARD.2  Health / Readiness 真实性
-HARD.3  安全接口与客户端运行时验收
-HARD.4  代码兼容性与文档收敛
-HARD.5  完整备份、恢复与跨机器迁移
-HARD.6  Git 远程、发布制品与隐私边界
-HARD.7  长期运维自动化
-HARD.8  最终稳定版验收与发布
+HARD.0  基线冻结与事实审计         [COMPLETE]
+HARD.1  依赖、安装与 CI 可复现     [COMPLETE]
+HARD.2  Health / Readiness 真实性   [COMPLETE]
+HARD.3  安全接口与客户端运行时验收 [COMPLETE]
+HARD.4  代码兼容性与文档收敛       [COMPLETE]
+HARD.5  完整备份、恢复与跨机器迁移   [COMPLETE]
+HARD.6  Git 远程、发布制品与隐私边界  [COMPLETE]
+HARD.7  长期运维自动化               [COMPLETE]
+HARD.8  最终稳定版验收与发布         [COMPLETE]
 ```
 
 ---
