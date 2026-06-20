@@ -5,6 +5,8 @@ import pytest
 import local_rag_core.interfaces.mcp_server as mcp_server
 from local_rag_core.packs.manager import PackManager
 
+pytest.importorskip("mcp")
+
 
 @pytest.fixture
 def mcp_db(temp_db_path, monkeypatch):

@@ -29,32 +29,52 @@ Headless local knowledge library and RAG substrate. It is designed to act as a s
 
 ## 3. Installation
 
-To install the core engine (includes CLI, SQLite FTS5 search, and mock fallbacks):
+### Minimal Install
+
+Core engine with CLI, SQLite FTS5 search, and mock fallbacks (no ML deps):
 ```bash
 pip install -e .
 ```
 
-To install development dependencies (testing and linting):
+### Development Install
+
+Core + testing, linting, API/HTTP test deps:
 ```bash
 pip install -e ".[dev]"
 ```
 
-The development extra includes API and MCP test dependencies, but does not
-install embedding models, rerankers, or Zvec.
+This is sufficient for running the full test suite on a clean machine. Tests that
+require optional packages (sentence-transformers, zvec, mcp) will be skipped
+automatically.
 
-To install optional feature integrations:
+### Full Install
+
+All backends and interfaces — real embeddings, vector store, reranker, MCP, HTTP API:
 ```bash
-# MCP Server support
+pip install -e ".[all]"
+```
+
+### Selective Install
+
+Install only the extras you need:
+```bash
+# MCP Server (stdio-based, for Claude Code / Codex / Gemini)
 pip install -e ".[mcp]"
 
-# HTTP FastAPI Server support
+# HTTP FastAPI Server
 pip install -e ".[api]"
 
-# Local neural sentence embeddings (sentence-transformers) support
+# Real neural embeddings (BAAI/bge-m3 via sentence-transformers)
 pip install -e ".[embedding]"
 
-# Local cross-encoder reranking (FlagEmbedding) support
+# Real cross-encoder reranking (BAAI/bge-reranker-large via CrossEncoder)
 pip install -e ".[rerank]"
+
+# Native Zvec vector index
+pip install -e ".[vector]"
+
+# ModelScope (MotSE) model download source
+pip install -e ".[modelscope]"
 ```
 
 ---
