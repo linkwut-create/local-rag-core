@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased — 2026-06-21 (Maintenance: Health Diagnostics and Fast Test Lane)
+
+- Fixed strict health diagnostics to detect HuggingFace model caches under the
+  same layouts used by the model resolver, including
+  `LOCAL_RAG_MODEL_CACHE\hub`.
+- Replaced heavy dependency imports in health diagnostics with lightweight
+  module-spec checks.
+- Tightened strict readiness semantics so a forced mock embedding backend is
+  reported as a fallback, not production-ready.
+- Added pytest markers for `real_model` / `slow` and defaulted ordinary tests
+  to the deterministic mock embedding backend.
+- Added eval warmup reporting so cold-start model loading is visible but not
+  mixed into steady-state query latency.
+- Configured a local bare mirror remote at
+  `D:\AIProjects\cache\local-rag-core.git` for Git history recovery.
+- Ignored the restored checkout directory while keeping it available as local
+  recovery evidence.
+- Refreshed stable-state documentation for the current 22-pack / 69341-chunk
+  knowledge base.
+
 ## 0.4.0-personal-stable — 2026-06-20 (Stable Hardening Complete)
 
 All 8 HARD stages complete. Project enters long-term stable maintenance.

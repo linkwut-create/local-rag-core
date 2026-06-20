@@ -17,9 +17,9 @@
 
 ## Current Phase: Stable Maintenance — Personal Stable Release — OPS complete ✅
 
-**Date:** 2026-06-19
+**Date:** 2026-06-21
 **Version:** 0.4.0
-**Next:** Formal knowledge onboarding (see docs/plans/KNOWLEDGE_ONBOARDING_PLAN.md) Execute STABLE_HARDENING_PLAN (see docs/plans/STABLE_HARDENING_PLAN.md)
+**Next:** MAINT.6 verification-performance cleanup, then formal knowledge onboarding (see docs/plans/KNOWLEDGE_ONBOARDING_PLAN.md)
 
 ---
 
@@ -101,6 +101,22 @@ All 8 hardening stages complete. **Next:** Formal knowledge onboarding (see docs
 | Include observability fields in `ops_verify.py` health smoke | ✅ Done |
 | Add focused diagnostics and CLI health tests | ✅ Done |
 | Verify MAINT.5 checks | ✅ Done (`ops_verify.py` 10/10, 90 tests, ruff clean) |
+
+---
+
+## MAINT.6 Progress
+
+| Task | Status |
+|------|--------|
+| Fix strict health model-cache detection for `LOCAL_RAG_MODEL_CACHE` layouts | ✅ Done |
+| Avoid importing heavy ML packages for dependency-only diagnostics | ✅ Done |
+| Treat forced mock embedding as non-production strict fallback | ✅ Done |
+| Add pytest markers for fast vs real-backend verification lanes | ✅ Done |
+| Refresh stable-state docs for 22 packs / 69341 chunks | ✅ Done |
+| Verify focused diagnostics and fast-lane tests | ✅ Done |
+| Add eval warmup reporting to separate cold-start cost from query latency | ✅ Done |
+| Configure local bare mirror remote at `D:\AIProjects\cache\local-rag-core.git` | ✅ Done |
+| Keep restored checkout as ignored local recovery evidence | ✅ Done |
 
 ---
 
@@ -1000,11 +1016,14 @@ See **OPS_PLAN.md** for the full OPS phase roadmap and verification records.
 
 - **Version:** 0.4.0
 - **Tag:** v0.4.0-personal-stable
-- **Tests:** 101 passed
+- **Tests:** 105 passed
 - **Backends:** bge-m3 + Zvec + BGE-Reranker (all real)
 - **Strict readiness:** True
 - **Integrity:** 7/7 OK
+- **Current packs:** 22 registered (20 enabled, 2 disabled)
+- **Current chunks:** 69341
 - **Backup:** exports/personal-backups/
 - **External bundle:** D:/AIProjects/cache/local-rag-core-20260620.bundle
+- **Git mirror remote:** D:/AIProjects/cache/local-rag-core.git
 - **Path audit:** All paths normalized to D:/AIProjects
 - **Next phase:** Formal knowledge onboarding

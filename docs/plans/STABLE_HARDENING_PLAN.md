@@ -28,6 +28,20 @@
 # 2. 当前已知基线（HARD.0 审计冻结 — 2026-06-20）
 
 以下信息来自 HARD.0 基线审计，非陈旧引用。
+该段是 hardening 启动时的冻结基线，不代表后续知识入库后的实时库规模。
+
+Post-stable live snapshot (2026-06-21):
+
+```text
+Current version:        0.4.0
+Current tag:            v0.4.0-personal-stable
+Current packs:          22 registered (20 enabled, 2 disabled)
+Current indexed chunks: 69341
+Current backends:       bge-m3 + Zvec + BGE-Reranker
+Current strict ready:   true
+Current integrity:      7/7 OK
+Current git mirror:     D:\AIProjects\cache\local-rag-core.git
+```
 
 ```text
 Known latest commit:  fd82514
@@ -178,7 +192,7 @@ Claude Code / Codex / Gemini 接入可周期验收
 
 ## 5.3 不破坏真实资料
 
-除专门恢复测试外，不应修改当前 8 个 pack 和 5193 个 chunk。
+除专门恢复测试外，不应修改真实资料库中的 pack、chunk 和向量索引。
 
 涉及数据操作时：
 * 先创建备份

@@ -461,6 +461,7 @@ def check_eval(repo_root: Path) -> dict[str, Any]:
     detail = (
         f"queries={summary['total_queries']} top1={summary['top1_accuracy']:.2%} "
         f"top3={summary['top3_recall']:.2%} source_type={summary['source_type_accuracy']:.2%} "
+        f"warmup_ms={summary.get('warmup_latency_ms', 0.0)} "
         f"avg_latency_ms={summary['avg_latency_ms']}"
     )
     return check("fixed_eval", ok, detail)

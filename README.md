@@ -47,6 +47,24 @@ This is sufficient for running the full test suite on a clean machine. Tests tha
 require optional packages (sentence-transformers, zvec, mcp) will be skipped
 automatically.
 
+For day-to-day development, use the fast lane:
+```bash
+pytest -m "not real_model"
+```
+
+Use the full real-backend lane before a maintenance handoff:
+```bash
+pytest
+rag health --strict
+rag integrity --deep
+python scripts/run_eval.py
+python scripts/ops_verify.py
+```
+
+`scripts/run_eval.py` prewarms the retriever by default and reports the warmup
+latency separately from per-query latency. Use `--no-warmup` when you explicitly
+want to measure process/model cold start.
+
 ### Full Install
 
 All backends and interfaces — real embeddings, vector store, reranker, MCP, HTTP API:
@@ -309,12 +327,12 @@ Embedding backend: mock       # sentence-transformers not installed, or forced
 Embedding backend: bge-m3     # sentence-transformers available and model loaded
 Model source: auto            # auto / modelscope / huggingface
 ModelScope available: false   # true when modelscope package is installed
-Registered packs: 8
-Indexed chunks: 5193
-Disabled packs: 0
-Pack status counts: {"enabled": 8}
-Pack source type counts: {"pack": 4, "private_project": 3, "source_code_index": 1}
-Chunk source type counts: {"pack": 58, "private_project": 5082, "source_code_index": 50}
+Registered packs: 22
+Indexed chunks: 69341
+Disabled packs: 2
+Pack status counts: {"disabled": 2, "enabled": 20}
+Pack source type counts: {"pack": 12, "private_project": 6, "source_code_index": 4}
+Chunk source type counts: {"pack": 58437, "private_project": 10841, "source_code_index": 63}
 Latest audit action: ingest_path
 ```
 
@@ -328,11 +346,13 @@ databases are missing:
 2. **Simple Flat Vector Store**: If the `zvec` binary extension is not
    installed, the engine uses `SimpleFlatVectorStore`, a pure-Python
    in-process cosine similarity engine storing vectors in JSON files.
-3. **Mock Reranking**: If `FlagEmbedding` is not installed, the reranker
-   falls back to a simple query-document word-overlap heuristic.
-4. **Verification**: Always run `rag health` to inspect which backends are
-   active (`mock` vs. real). Production deployment requires installing the
-   corresponding extras (`embedding`, `rerank`, `vector`).
+3. **Mock Reranking**: If `sentence-transformers` / `CrossEncoder` cannot be
+   used, the reranker falls back to a simple query-document word-overlap
+   heuristic.
+4. **Verification**: Always run `rag health --strict` to inspect which backends
+   are active (`mock` vs. real). Production readiness requires installing the
+   corresponding extras (`embedding`, `rerank`, `vector`) and locally cached
+   models.
 
 Embedding model loading is offline by default. Even when
 `sentence-transformers` is installed, only locally cached model files are used.
@@ -375,8 +395,9 @@ the full policy. The summary below describes the source types and basic rules.
 3. **Translation assets** go into `translator_pack`.
 4. **Web pages** are temporary by default; manual save is required for
    `browser_saved`.
-5. **Source code is not ingested by default.** Full source indexing is reserved
-   for a future `source_code_index` scope with strict filters.
+5. **Source code indexing is explicit-scope only.** Curated source indexes use
+   `source_code_index` and should be queried intentionally rather than mixed
+   into broad documentation retrieval by default.
 6. **MCP tools are read-only.** Ingestion, export, import, delete, and reindex
    must use the CLI or authenticated HTTP API.
 

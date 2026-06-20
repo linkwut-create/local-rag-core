@@ -12,14 +12,15 @@ No new features, architecture changes, or MCP tool extensions.
 
 ---
 
-## Current State (2026-06-20)
+## Current State (2026-06-21)
 
 ```text
 Version:    0.4.0
-Tag:        v0.4.0-personal-stable (pending creation)
-Packs:      8 registered, 5193 chunks
+Tag:        v0.4.0-personal-stable
+Packs:      22 registered, 69341 chunks
+Enabled:    20 enabled, 2 disabled
 Backends:   bge-m3 (real) + Zvec (real) + BGE-Reranker (real)
-Tests:      101 passed
+Tests:      105 passed
 Integrity:  7/7 OK
 Strict:     ready=true
 ```
@@ -74,6 +75,7 @@ Create fresh backup after significant ingestion.
 ## Maintenance Cadence
 
 Daily: Ingest new files as needed
-Weekly: rag health --strict + rag integrity check
-Monthly: Full backup + eval + ops_verify.py
+Weekly: rag health --strict + rag integrity --deep
+Monthly: Full backup + eval + ops_verify.py + git push --mirror origin
 After upgrades: Full test suite
+During development: pytest -m "not real_model"

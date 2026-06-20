@@ -38,3 +38,18 @@ def temp_dir() -> Path:
     temp_dir_path = tempfile.mkdtemp()
     yield Path(temp_dir_path)
     shutil.rmtree(temp_dir_path, ignore_errors=True)
+
+
+@pytest.fixture(autouse=True)
+def default_to_mock_embedding_backend(monkeypatch, request) -> None:
+    """Keep ordinary tests on the fast deterministic embedding backend."""
+    if request.node.get_closest_marker("real_model"):
+        return
+
+    import local_rag_core.config
+
+    monkeypatch.setattr(
+        local_rag_core.config,
+        "LOCAL_RAG_EMBEDDING_BACKEND",
+        "mock",
+    )

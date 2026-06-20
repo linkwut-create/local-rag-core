@@ -1,15 +1,71 @@
+import importlib.util
 import os
 import sqlite3
 from pathlib import Path
 
 from local_rag_core.config import (
     DB_PATH,
+    EMBEDDING_MODEL,
     LOCAL_RAG_ALLOW_FALLBACK,
+    LOCAL_RAG_MODEL_CACHE,
+    RERANK_MODEL,
 )
 from local_rag_core.models.resolver import (
     is_modelscope_available,
     resolve_model_source,
 )
+
+
+def _dependency_available(module_name: str) -> bool:
+    """Return True when a dependency can be imported without importing it."""
+    return importlib.util.find_spec(module_name) is not None
+
+
+def _hf_model_cache_dir_name(model_name: str) -> str:
+    """Return HuggingFace hub's directory name for a model id."""
+    return "models--" + model_name.replace("/", "--")
+
+
+def _candidate_hf_cache_roots() -> list[Path]:
+    """Return possible HuggingFace hub roots used by the model resolver.
+
+    ``resolver._effective_cache_dir("huggingface")`` passes
+    LOCAL_RAG_MODEL_CACHE/huggingface to sentence-transformers. The underlying
+    HF hub stores snapshots one level deeper, under ``hub``. Existing setups may
+    also point LOCAL_RAG_MODEL_CACHE directly at either the HF home or hub.
+    """
+    roots: list[Path] = []
+
+    def add(path: Path) -> None:
+        resolved = path.expanduser()
+        if resolved not in roots:
+            roots.append(resolved)
+
+    if LOCAL_RAG_MODEL_CACHE:
+        base = Path(LOCAL_RAG_MODEL_CACHE)
+        add(base)
+        add(base / "hub")
+        add(base / "huggingface")
+        add(base / "huggingface" / "hub")
+
+    hf_home = os.environ.get("HF_HOME")
+    if hf_home:
+        add(Path(hf_home))
+        add(Path(hf_home) / "hub")
+
+    st_home = os.environ.get("SENTENCE_TRANSFORMERS_HOME")
+    if st_home:
+        add(Path(st_home))
+        add(Path(st_home) / "hub")
+
+    add(Path.home() / ".cache" / "huggingface")
+    add(Path.home() / ".cache" / "huggingface" / "hub")
+    return roots
+
+
+def _is_hf_model_cached(model_name: str) -> bool:
+    cache_dir = _hf_model_cache_dir_name(model_name)
+    return any((root / cache_dir).is_dir() for root in _candidate_hf_cache_roots())
 
 
 def _check_embedding_backend():
@@ -28,13 +84,13 @@ def _check_embedding_backend():
     }
     if LOCAL_RAG_EMBEDDING_BACKEND == "mock":
         result["active_backend"] = "mock"
-        result["fallback_active"] = False
-        result["fallback_reason"] = None
+        result["fallback_active"] = True
+        result["fallback_reason"] = "mock_forced"
+        result["embedding_dimension"] = 1024
         return result
-    try:
-        import sentence_transformers  # noqa: F401
+    if _dependency_available("sentence_transformers"):
         result["dependency_available"] = True
-    except ImportError:
+    else:
         result["fallback_reason"] = "sentence_transformers_not_installed"
         return result
     if LOCAL_RAG_EMBEDDING_BACKEND in ("bge-m3", "auto"):
@@ -42,14 +98,8 @@ def _check_embedding_backend():
         result["fallback_active"] = False
         result["fallback_reason"] = None
         result["embedding_dimension"] = 1024
-        cache_root = os.environ.get("LOCAL_RAG_MODEL_CACHE") or os.path.join(
-            os.path.expanduser("~"), ".cache", "huggingface", "hub"
-        )
-        if os.path.isdir(os.path.join(cache_root, "models--BAAI--bge-m3")):
-            result["model_cached"] = True
-            result["model_loadable"] = True
-        else:
-            result["fallback_reason"] = "model_not_cached"
+        result["model_cached"] = _is_hf_model_cached(EMBEDDING_MODEL)
+        result["model_loadable"] = result["dependency_available"] and result["model_cached"]
     return result
 
 
@@ -92,21 +142,16 @@ def _check_reranker_backend():
         "fallback_active": True,
         "fallback_reason": "not_probed",
     }
-    try:
-        from sentence_transformers import CrossEncoder  # noqa: F401
+    if _dependency_available("sentence_transformers"):
         result["dependency_available"] = True
-    except ImportError:
+    else:
         result["fallback_reason"] = "sentence_transformers_not_installed"
         return result
     result["active_backend"] = "bge-reranker"
     result["fallback_active"] = False
     result["fallback_reason"] = None
-    cache_root = os.environ.get("LOCAL_RAG_MODEL_CACHE") or os.path.join(
-        os.path.expanduser("~"), ".cache", "huggingface", "hub"
-    )
-    if os.path.isdir(os.path.join(cache_root, "models--BAAI--bge-reranker-large")):
-        result["model_cached"] = True
-        result["model_loadable"] = True
+    result["model_cached"] = _is_hf_model_cached(RERANK_MODEL)
+    result["model_loadable"] = result["dependency_available"] and result["model_cached"]
     return result
 
 
@@ -399,7 +444,8 @@ def get_system_status(db_path: Path = DB_PATH) -> dict:
         status["embedding_backend"] = "bge-m3"
     else:  # "auto"
         try:
-            import sentence_transformers  # noqa: F401
+            if not _dependency_available("sentence_transformers"):
+                raise ImportError
             status["embedding_backend"] = "bge-m3"
         except ImportError:
             status["embedding_backend"] = "mock"
@@ -413,7 +459,8 @@ def get_system_status(db_path: Path = DB_PATH) -> dict:
 
     # 5. Reranker Backend
     try:
-        from sentence_transformers import CrossEncoder  # noqa: F401
+        if not _dependency_available("sentence_transformers"):
+            raise ImportError
         status["reranker_backend"] = "bge-reranker"
     except ImportError:
         status["reranker_backend"] = "mock"

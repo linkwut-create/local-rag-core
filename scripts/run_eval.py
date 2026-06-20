@@ -30,6 +30,7 @@ def run_eval(
     output: Path | None = None,
     exclude_packs: set[str] | None = None,
     rerank: str = "none",
+    warmup: bool = True,
 ) -> dict:
     queries = load_queries(repo_root)
     retriever = RetrieverService()
@@ -40,6 +41,20 @@ def run_eval(
     top3_hits = 0
     source_type_hits = 0
     total_latency = 0.0
+    warmup_latency_ms = 0.0
+
+    if warmup and queries:
+        q = queries[0]
+        start = time.perf_counter()
+        retriever.search(
+            query=q["query"],
+            mode=q.get("mode", "hybrid"),
+            limit=1,
+            scope_private=True,
+            scope_packs=q.get("scope_packs"),
+            rerank=rerank,
+        )
+        warmup_latency_ms = round((time.perf_counter() - start) * 1000, 2)
 
     for q in queries:
         query = q["query"]
@@ -110,6 +125,8 @@ def run_eval(
         "source_type_accuracy": round(source_type_hits / len(queries), 4) if queries else 0.0,
         "avg_latency_ms": round(total_latency / len(queries) * 1000, 2) if queries else 0.0,
         "rerank": rerank,
+        "warmup": warmup,
+        "warmup_latency_ms": warmup_latency_ms,
     }
 
     report = {"summary": summary, "results": results}
@@ -127,6 +144,8 @@ def print_report(report: dict) -> None:
     print(f"Top-1 accuracy       : {summary['top1_accuracy']:.2%}")
     print(f"Top-3 recall         : {summary['top3_recall']:.2%}")
     print(f"Source-type accuracy : {summary['source_type_accuracy']:.2%}")
+    if summary.get("warmup"):
+        print(f"Warmup latency       : {summary['warmup_latency_ms']:.1f} ms")
     print(f"Avg latency          : {summary['avg_latency_ms']:.1f} ms")
     print(f"Rerank               : {summary['rerank']}")
     print()
@@ -161,12 +180,23 @@ def main() -> None:
         choices=["none", "bge"],
         help="Reranker to use for evaluation (default: none)",
     )
+    parser.add_argument(
+        "--no-warmup",
+        action="store_true",
+        help="Include model/process cold start in the first measured query",
+    )
     args = parser.parse_args()
 
     exclude_packs = {p.strip() for p in args.exclude_packs.split(",") if p.strip()}
 
     repo_root = Path(__file__).resolve().parent.parent
-    report = run_eval(repo_root, output=args.output, exclude_packs=exclude_packs, rerank=args.rerank)
+    report = run_eval(
+        repo_root,
+        output=args.output,
+        exclude_packs=exclude_packs,
+        rerank=args.rerank,
+        warmup=not args.no_warmup,
+    )
     print_report(report)
 
 

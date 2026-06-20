@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
 import local_rag_core.interfaces.cli as cli
@@ -53,6 +54,7 @@ def test_cli_health_prints_operational_counts(temp_db_path: Path, monkeypatch) -
     assert 'Pack status counts: {"disabled": 1}' in result.stdout
     assert 'Pack source type counts: {"pack": 1}' in result.stdout
 
+@pytest.mark.real_model
 def test_strict_readiness_passes_with_real_backends(temp_db_path):
     """strict_ready is True when all backends are non-fallback."""
     from local_rag_core.diagnostics import get_system_status
@@ -135,6 +137,7 @@ def test_cli_health_strict_exits_nonzero_on_failure(temp_db_path, monkeypatch):
     assert result.exit_code == 1
 
 
+@pytest.mark.real_model
 def test_cli_health_strict_passes_with_real_backends(temp_db_path, monkeypatch):
     """CLI health --strict exits 0 when all backends are real."""
     from typer.testing import CliRunner
@@ -144,4 +147,37 @@ def test_cli_health_strict_passes_with_real_backends(temp_db_path, monkeypatch):
     result = CliRunner().invoke(cli_mod.app, ["health", "--strict"])
     assert result.exit_code == 0
     assert "Strict ready: True" in result.stdout or "All strict checks passed" in result.stdout
+
+
+def test_hf_cache_detection_matches_resolver_cache_layout(temp_dir, monkeypatch):
+    """LOCAL_RAG_MODEL_CACHE may point at the HF home, not the hub directory."""
+    import local_rag_core.diagnostics as diag
+
+    cache_home = temp_dir / "hf_home"
+    (cache_home / "hub" / "models--BAAI--bge-m3").mkdir(parents=True)
+
+    monkeypatch.setattr(diag, "LOCAL_RAG_MODEL_CACHE", str(cache_home))
+    monkeypatch.delenv("HF_HOME", raising=False)
+    monkeypatch.delenv("SENTENCE_TRANSFORMERS_HOME", raising=False)
+
+    assert diag._is_hf_model_cached("BAAI/bge-m3") is True
+
+
+def test_real_embedding_diag_does_not_report_fallback_when_cache_missing(
+    monkeypatch,
+):
+    import local_rag_core.config
+    import local_rag_core.diagnostics as diag
+
+    monkeypatch.setattr(local_rag_core.config, "LOCAL_RAG_EMBEDDING_BACKEND", "bge-m3")
+    monkeypatch.setattr(diag, "_dependency_available", lambda module_name: True)
+    monkeypatch.setattr(diag, "_is_hf_model_cached", lambda model_name: False)
+
+    result = diag._check_embedding_backend()
+
+    assert result["active_backend"] == "bge-m3"
+    assert result["fallback_active"] is False
+    assert result["fallback_reason"] is None
+    assert result["model_cached"] is False
+    assert result["model_loadable"] is False
 

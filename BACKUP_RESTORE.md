@@ -294,7 +294,58 @@ pytest
 
 ---
 
-## 九、快速参考
+
+
+## 九、三类制品区分
+
+项目产生三类不同的制品：
+
+### A. Source Release（源码发布包）
+只含代码、测试、文档，不含任何私人知识库数据。
+- 生成: 使用 `git archive` 或从 clean checkout 打包源码
+- 包含: src/, tests/, scripts/, docs/, eval/, *.md, *.toml
+- 排除: .git/, storage/, data/, private config
+
+### B. Personal Backup（个人备份包）
+完整知识库数据，仅供个人恢复。不应公开发布。
+- 生成: 按本文档第 2 节备份流程创建
+- 包含: 源码 + data/packs/, data/private_kb/, storage/, git bundle
+
+### C. Shareable Pack Export（可分享资料包）
+单个 pack 导出，可分享。
+- 生成: rag pack export <pack_id>
+- 排除: private_project, 其他 pack, registry
+
+### Git 历史保护
+主仓库已配置本地 bare mirror remote：
+
+```text
+origin  D:\AIProjects\cache\local-rag-core.git
+```
+
+日常收口时运行：
+
+```bash
+git push --mirror origin
+```
+
+The bundle contains these 10 refs:
+898044a1ca90f7e9efe7d4e155833924e48fb722 refs/codex/turn-diffs/captures/1781971481791/b4148a4e-7295-4cb3-965a-fd3cb8578cfe/base
+4a1b71257872c3e8aac3a72597f55b7878315406 refs/heads/master
+9070912eff58a9774ab6654bb849ae6fb8cf1231 refs/tags/v0.3.10
+576c12cc7970123851d24f9b981395073c4d0d30 refs/tags/v0.3.11
+b193d1604a62d3f82df75ae6e9391589e67174c6 refs/tags/v0.3.12
+fd82514c1d2ff79ae030a7de8d18e9a4afd48df3 refs/tags/v0.3.13
+8e8822ec9650750243034e6d333d1aa62b12c825 refs/tags/v0.3.8
+ea2bf740d6b64481f7f17882a626e2fe9b47a042 refs/tags/v0.3.9
+a6d65e9715c0fc7e4a3926af31534e8379fe50bd refs/tags/v0.4.0-personal-stable
+4a1b71257872c3e8aac3a72597f55b7878315406 HEAD
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
+
+---
+
+## 十、快速参考
 
 ```bash
 # 备份

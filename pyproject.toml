@@ -69,6 +69,10 @@ build-backend = "setuptools.build_meta"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
+markers = [
+    "real_model: requires locally cached neural model dependencies/backends",
+    "slow: long-running integration, eval, or operational smoke checks",
+]
 
 [tool.ruff]
 line-length = 88

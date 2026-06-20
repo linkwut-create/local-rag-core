@@ -4,6 +4,22 @@ See STABLE_HARDENING_PLAN.md for full details.
 
 8 stages complete. 95 tests, ruff clean, integrity OK.
 
+## Post-Stable Current Snapshot (2026-06-21)
+
+The HARD.0/HARD.8 facts below are retained as the historical hardening audit.
+The current live knowledge base has since grown through formal onboarding:
+
+- Version: 0.4.0
+- Tag: v0.4.0-personal-stable
+- Packs: 22 registered (20 enabled, 2 disabled)
+- Chunks: 69341 indexed
+- Backends: bge-m3 + Zvec + BGE-Reranker (all real)
+- Strict readiness: true
+- Integrity: 7/7 OK
+- Git mirror remote: D:\AIProjects\cache\local-rag-core.git
+- Tests: 105 passed on the full suite; fast development lane is
+  `pytest -m "not real_model"`
+
 ## Execution Summary
 
 | Stage | Commit | Key Change |
