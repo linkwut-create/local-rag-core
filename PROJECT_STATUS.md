@@ -19,7 +19,20 @@
 
 **Date:** 2026-06-19
 **Version:** 0.3.13
-**Next:** Periodic eval, backup smoke tests, and remote publishing when a remote is configured
+**Next:** Execute STABLE_HARDENING_PLAN (see docs/plans/STABLE_HARDENING_PLAN.md)
+
+---
+
+## Hardening Phase
+
+The project has entered the **Stable Hardening** phase. See
+[STABLE_HARDENING_PLAN.md](docs/plans/STABLE_HARDENING_PLAN.md) for the full
+9-stage plan covering dependency reproducibility, truthful health diagnostics,
+security boundary hardening, documentation convergence, full backup/restore/migration,
+Git remote and artifact separation, long-term ops automation, and final stable release.
+
+**Current stage:** HARD.0 (Baseline Audit) — COMPLETE
+**Next stage:** HARD.1 (Dependencies, Installation, CI Reproducibility)
 
 ---
 

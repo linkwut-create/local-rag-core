@@ -1,5 +1,13 @@
 # REMAINING_WORK_PLAN.md — local-rag-core 剩余缺口总规划
 
+> **NOTE (2026-06-20):** This document is superseded by
+> [STABLE_HARDENING_PLAN.md](./STABLE_HARDENING_PLAN.md) for all active
+> stabilization work. The hardening plan consolidates the remaining gaps
+> documented here into 9 concrete, sequenced stages (HARD.0 through HARD.8).
+> This file is retained as a historical gap map and reference.
+
+---
+
 ## 文档目的
 
 本文记录 `local-rag-core` 在当前高完成度状态下仍然存在的缺口、风险点与待完成事项。
