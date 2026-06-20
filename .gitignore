@@ -62,3 +62,6 @@ tmp_browser_src/
 # Claude Code local settings (do not commit)
 .claude/settings.local.json
 .claude/route.json
+
+# HARD.6: release artifacts
+*.bundle
