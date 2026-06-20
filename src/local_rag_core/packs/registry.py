@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from local_rag_core.config import DB_PATH
@@ -17,7 +17,7 @@ class PackRegistry:
         manifest = load_manifest(manifest_path)
         pack_dir = manifest_path.parent
         
-        now = datetime.utcnow().isoformat()
+        now = datetime.now(UTC).isoformat()
         
         with db_session(self.db_path) as conn:
             # Check if pack already exists
@@ -105,7 +105,7 @@ class PackRegistry:
 
     def enable_pack(self, pack_id: str) -> Pack:
         """Enables a registered pack, setting status to 'enabled'."""
-        now = datetime.utcnow().isoformat()
+        now = datetime.now(UTC).isoformat()
         with db_session(self.db_path) as conn:
             # Verify exists
             cursor = conn.execute("SELECT status FROM packs WHERE pack_id = ?", (pack_id,))
@@ -125,7 +125,7 @@ class PackRegistry:
 
     def disable_pack(self, pack_id: str) -> Pack:
         """Disables a registered pack, setting status to 'disabled'."""
-        now = datetime.utcnow().isoformat()
+        now = datetime.now(UTC).isoformat()
         with db_session(self.db_path) as conn:
             # Verify exists
             cursor = conn.execute("SELECT status FROM packs WHERE pack_id = ?", (pack_id,))

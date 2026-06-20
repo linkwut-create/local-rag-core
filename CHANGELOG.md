@@ -271,7 +271,10 @@
 - Updated `OPS_PLAN.md` to mark OPS.1 as done and set OPS.2 as next.
 - 71 tests passing, ruff clean, `rag health` reports 5 packs / 176 chunks.
 
-## 0.2.0 — 2026-06-15 (WORK.5+6 Multi-Tool Knowledge Base Complete)
+## 0.2.0 — 2026-06-14/15 (SYSTEM + WORKFLOW Phases Complete)
+
+All 7 SYS stages and 6 WORK stages verified. Core backends real (bge-m3 + Zvec + BGE-Reranker).
+
 
 - **WORK.5 browser extension integration.** Created browser_saved pack (3
   pages, 10 chunks) demonstrating web content ingestion and pre-summarization
@@ -284,7 +287,7 @@
 - All three core backends real (bge-m3 + Zvec + BGE-Reranker).
 - Ready for long-term operation.
 
-## 0.2.0 — 2026-06-15 (WORK.4 Translator Integrated)
+###— 2026-06-15 (WORK.4 Translator Integrated)
 
 - **WORK.4 translator integration.** Created translator_pack with tech/AI
   terminology (9 terms), Nishida Kitaro philosophy glossary (8 terms),
@@ -294,7 +297,7 @@
   translation recall, and profile-specific rules all queryable.
 - 4 packs, 166 chunks total. 71 tests passing, ruff clean.
 
-## 0.2.0 — 2026-06-15 (WORK.3 Project Knowledge Populated)
+###— 2026-06-15 (WORK.3 Project Knowledge Populated)
 
 - **WORK.3 project knowledge base populated.** Ingested 118 chunks from
   local-rag-core's own documentation (README, CLAUDE.md, PROJECT_STATUS,
@@ -305,7 +308,7 @@
 - Full source code intentionally NOT ingested (deferred).
 - 71 tests passing, ruff clean.
 
-## 0.2.0 — 2026-06-15 (WORK.2 Multi-Tool MCP Integration)
+###— 2026-06-15 (WORK.2 Multi-Tool MCP Integration)
 
 - **WORK.2 multi-tool integration.** Added local-rag-core MCP server to
   Codex (~/.codex/config.toml) and Gemini CLI (~/.gemini/settings.json).
@@ -314,7 +317,7 @@
 - All tools share the same SQLite + Zvec backend; chunk IDs are content-hash
   stable ensuring consistent results across Claude Code, Codex, and Gemini.
 
-## 0.2.0 — 2026-06-15 (WORK.1 Claude Code Integrated)
+###— 2026-06-15 (WORK.1 Claude Code Integrated)
 
 - **WORK.1 Claude Code integration.** Added local-rag-core MCP server to
   ~/.claude/mcp.json (takes effect on restart). All 4 tools verified
@@ -324,7 +327,7 @@
 - MCP remains strictly read-only (zero write tools exposed).
 - SYSTEM + WORK.1 complete. 71 tests passing, ruff clean.
 
-## 0.2.0 — 2026-06-15 (SYS.7 MCP/HTTP Interfaces Verified)
+###— 2026-06-15 (SYS.7 MCP/HTTP Interfaces Verified)
 
 - **SYS.7 MCP/HTTP interface standalone smoke test passed.** MCP server
   exposes exactly 4 read-only tools (kb.health, kb.list_packs, kb.search,
@@ -335,7 +338,7 @@
   71 tests passing, ruff clean.
 - Ready for WORKFLOW phase: external agent integration.
 
-## 0.2.0 — 2026-06-15 (SYS.6 Pack Lifecycle Verified)
+###— 2026-06-15 (SYS.6 Pack Lifecycle Verified)
 
 - **SYS.6 pack lifecycle verified.** Full build → export → import round-trip
   confirmed with chunk_id stability and manifest preservation.
@@ -346,7 +349,7 @@
 - Cross-contamination check: importing a pack does not affect other packs.
 - 71 tests passing, ruff clean.
 
-## 0.2.0 — 2026-06-15 (SYS.5 BGE-Reranker Verified)
+###— 2026-06-15 (SYS.5 BGE-Reranker Verified)
 
 - **SYS.5 BGE-Reranker verified.** Real cross-encoder reranking via
   BAAI/bge-reranker-large loaded through sentence_transformers.CrossEncoder.
@@ -360,7 +363,7 @@
 - Fixed test_cli_health and test_reranker for new backend.
 - 71 tests passing, ruff clean.
 
-## 0.2.0 — 2026-06-15 (SYS.4B bge-m3 Verified)
+###— 2026-06-15 (SYS.4B bge-m3 Verified)
 
 - **SYS.4B bge-m3 real embedding verified.** BAAI/bge-m3 model loaded, real
   embeddings generated, semantic search validated against keyword search.
@@ -373,7 +376,7 @@
 - Embedding backend now real bge-m3 (mock still available via config).
 - 71 tests passing, ruff clean.
 
-## 0.2.0 — 2026-06-15 (SYS.4A Embedding Preflight)
+###— 2026-06-15 (SYS.4A Embedding Preflight)
 
 - **SYS.4A embedding preflight complete.** Added `LOCAL_RAG_EMBEDDING_BACKEND`
   env var (mock/bge-m3/auto) and `LOCAL_RAG_MODEL_CACHE` config options.
@@ -385,7 +388,7 @@
 - Updated diagnostics to respect `LOCAL_RAG_EMBEDDING_BACKEND` override.
 - Real bge-m3 semantic quality not yet verified — deferred to SYS.4B.
 
-## 0.2.0 — 2026-06-14 (SYS.3 Zvec Persistence Verified)
+###— 2026-06-14 (SYS.3 Zvec Persistence Verified)
 
 - **SYS.3 Zvec persistence verified.** Confirmed Zvec writes real native index
   files (segments, manifest, idmap, deletion log), NOT JSON fallback.
@@ -393,7 +396,7 @@
   with scored results — index survives restart.
 - Index location: `storage/zvec/<pack_id>/` with native Zvec binary structure.
 
-## 0.2.0 — 2026-06-14 (SYS.2 CLI Closed-Loop Verified)
+###— 2026-06-14 (SYS.2 CLI Closed-Loop Verified)
 
 - **SYS.2 CLI closed-loop validation passed.** Full pack lifecycle verified
   with 5-document test pack: ingest, keyword/hybrid search, chunk get,
@@ -404,7 +407,7 @@
 - Added `tmp_sys2_docs/` to `.gitignore`.
 - Updated PROJECT_STATUS.md with SYS.2 verification results.
 
-## 0.2.0 — 2026-06-14 (SYS.1 Baseline)
+###— 2026-06-14 (SYS.1 Baseline)
 
 - **System baseline frozen.** All checks passing, capability boundaries
   documented, mock/real backend status recorded.

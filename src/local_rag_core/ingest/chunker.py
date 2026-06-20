@@ -76,7 +76,7 @@ class Chunker:
         if current_block:
             chunks_text.append("\n\n".join(current_block))
             
-        now = datetime.datetime.utcnow().isoformat()
+        now = datetime.datetime.now(datetime.UTC).isoformat()
         
         result_chunks: list[Chunk] = []
         for chunk_text in chunks_text:

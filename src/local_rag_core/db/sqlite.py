@@ -2,7 +2,7 @@ import json
 import sqlite3
 from collections.abc import Generator
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import UTC, datetime
 
 from local_rag_core.config import DB_PATH
 from local_rag_core.db.migrations import get_connection, run_migrations
@@ -35,7 +35,7 @@ def log_audit(
 ) -> None:
     """Inserts a record into the audit_log table."""
     payload_json = json.dumps(payload) if payload else None
-    created_at = datetime.utcnow().isoformat()
+    created_at = datetime.now(UTC).isoformat()
     conn.execute(
         "INSERT INTO audit_log (action, actor, target, payload_json, created_at) VALUES (?, ?, ?, ?, ?)",
         (action, actor, target, payload_json, created_at)
