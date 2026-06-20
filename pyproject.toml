@@ -36,6 +36,10 @@ embedding = [
 rerank = [
     "sentence-transformers>=2.7.0",
 ]
+pdf = [
+    "pymupdf>=1.0",
+]
+
 modelscope = [
     "modelscope>=1.15.0",
 ]
