@@ -31,8 +31,9 @@ The project has entered the **Stable Hardening** phase. See
 security boundary hardening, documentation convergence, full backup/restore/migration,
 Git remote and artifact separation, long-term ops automation, and final stable release.
 
-**Current stage:** HARD.0 (Baseline Audit) — COMPLETE
-**Next stage:** HARD.1 (Dependencies, Installation, CI Reproducibility)
+**Current stage:** HARD.8 (Final Stable Acceptance) — COMPLETE
+
+All 8 hardening stages complete. **Next:** Periodic maintenance per HARDENING_PLAN.
 
 ---
 

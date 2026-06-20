@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.0-personal-stable — 2026-06-20 (Stable Hardening Complete)
+
+All 8 HARD stages complete. Project enters long-term stable maintenance.
+
+- HARD.0: Baseline audit (12 defects documented)
+- HARD.1: Dependency CI reproducibility (fix mcp extra, add all extra, test skip markers)
+- HARD.2: Truthful health diagnostics (fix MCP detection, per-backend diag, strict_ready)
+- HARD.3: Security boundary hardening (exact MCP tool set test, 6-endpoint auth gating)
+- HARD.4: UTC timezone-aware timestamps + documentation convergence
+- HARD.5: Integrity checks (rag integrity), schema versioning
+- HARD.6: Git bundle for off-machine backup
+- HARD.7+8: Final stable acceptance and v0.4.0-personal-stable tag
+
+Verification: 95 tests pass, ruff clean, integrity OK, all backends real.
+See docs/plans/STABLE_HARDENING_PLAN.md for full details.
+
+
 ## 0.3.13 — 2026-06-19 (Health Observability)
 
 - Expanded `get_system_status()` and `rag health` with operational diagnostics:
