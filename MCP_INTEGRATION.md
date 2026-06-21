@@ -69,6 +69,30 @@ Python path and run `python scripts/ops_verify.py --skip-eval`.
 2. `kb.search "<topic>"` for relevant context
 3. Summarize findings before proposing changes
 
+### Optional project skill and hook
+
+The repository includes a Claude Code project skill:
+
+```text
+.claude/skills/local-rag-core-maintainer/SKILL.md
+```
+
+Use it for code changes, docs changes, MCP integration work, release checks, or
+backup/restore maintenance in this repository. The skill records the required
+MCP pre-check, read-only boundaries, no-modify zones, verification lanes, and
+privacy checks.
+
+The local hook in `.claude/settings.local.json` calls this script through the
+machine's verified Python runtime:
+
+```text
+scripts/hooks/local_rag_core_skill_gate.py
+```
+
+on `UserPromptSubmit`. It is advisory only: it never blocks prompts, never
+edits files, and never touches knowledge-base data. Its purpose is to remind
+Claude Code to use the project skill and MCP pre-check before maintenance work.
+
 ## Codex (OpenAI)
 
 **Config file:** `~/.codex/config.toml`
