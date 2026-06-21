@@ -38,8 +38,8 @@ def test_register_private_pack(temp_db_path, temp_dir):
     assert pack.name == "Private Notes Pack"
     assert pack.source_type == "private"
     assert pack.status == "enabled"
-    assert pack.path == str(temp_dir)
-    assert pack.manifest_path == str(manifest_path)
+    assert Path(pack.path).resolve() == temp_dir.resolve()
+    assert Path(pack.manifest_path).resolve() == manifest_path.resolve()
     
     # Verify DB entry
     packs = registry.list_packs()

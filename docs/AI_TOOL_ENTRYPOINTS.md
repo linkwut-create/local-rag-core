@@ -86,8 +86,13 @@ rag health
 python scripts/run_eval.py
 python scripts/ops_verify.py
 ruff check .
-pytest -q
+pytest -q -m "not real_model"
 ```
+
+GitHub Actions uses the fast `not real_model` lane so clean hosted runners do
+not need local neural model caches. Run the full `pytest` plus strict health,
+integrity, eval, and ops verification lane before a maintenance handoff on the
+local machine.
 
 `scripts/ops_verify.py` is the entrypoint smoke test. It verifies local health,
 registered pack expectations, MCP read-only tool shape, in-process HTTP read

@@ -105,7 +105,10 @@ def test_embedding_fallback_is_explicit():
 
 def test_health_reports_embedding_backend_clearly(monkeypatch):
     """rag health output clearly labels the embedding backend in all 3 modes."""
-    from local_rag_core.diagnostics import get_system_status
+    import local_rag_core.diagnostics as diag
+
+    monkeypatch.setattr(diag, "_dependency_available", lambda module_name: True)
+    get_system_status = diag.get_system_status
 
     _patch_embedding_config(monkeypatch, "mock")
     result = get_system_status(db_path="nonexistent_for_test.sqlite")

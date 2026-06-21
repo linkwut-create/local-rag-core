@@ -43,16 +43,18 @@ Core + testing, linting, API/HTTP test deps:
 pip install -e ".[dev]"
 ```
 
-This is sufficient for running the full test suite on a clean machine. Tests that
-require optional packages (sentence-transformers, zvec, mcp) will be skipped
-automatically.
+This is sufficient for running the default fast test lane on a clean machine.
+Tests marked `real_model` require locally cached model dependencies and are
+reserved for local maintenance verification.
 
 For day-to-day development, use the fast lane:
 ```bash
-pytest -m "not real_model"
+ruff check .
+pytest -q -m "not real_model"
 ```
 
-Use the full real-backend lane before a maintenance handoff:
+GitHub Actions runs this fast lane on push and pull request. Use the full
+real-backend lane before a maintenance handoff on a machine with cached models:
 ```bash
 pytest
 rag health --strict

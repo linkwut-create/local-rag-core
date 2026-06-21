@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import shutil
+import sys
 import tempfile
+import types
 from pathlib import Path
 
 import pytest
@@ -23,6 +25,24 @@ def _reset_config(monkeypatch):
     monkeypatch.setattr(local_rag_core.config, "LOCAL_RAG_MODEL_SOURCE", "auto")
     monkeypatch.setattr(local_rag_core.config, "USE_MODELSCOPE", False)
     monkeypatch.setattr(local_rag_core.config, "LOCAL_RAG_MODEL_CACHE", None)
+
+
+@pytest.fixture(autouse=True)
+def _fake_sentence_transformers_module(monkeypatch):
+    """Let resolver unit tests patch sentence-transformers without installing it."""
+    module = types.ModuleType("sentence_transformers")
+
+    class MissingSentenceTransformer:
+        def __init__(self, *args, **kwargs):
+            raise AssertionError("test should monkeypatch SentenceTransformer")
+
+    class MissingCrossEncoder:
+        def __init__(self, *args, **kwargs):
+            raise AssertionError("test should monkeypatch CrossEncoder")
+
+    module.SentenceTransformer = MissingSentenceTransformer
+    module.CrossEncoder = MissingCrossEncoder
+    monkeypatch.setitem(sys.modules, "sentence_transformers", module)
 
 
 def test_resolve_source_defaults_to_auto():
@@ -97,7 +117,9 @@ def test_load_sentence_transformer_modelscope_when_configured(monkeypatch):
 
     load_sentence_transformer("BAAI/bge-m3", local_files_only=False)
 
-    assert calls == [("/fake/modelscope/BAAI/bge-m3", {"device": "cpu", "trust_remote_code": False})]
+    assert calls == [
+        ("/fake/modelscope/BAAI/bge-m3", {"device": "cpu", "trust_remote_code": False})
+    ]
 
 
 def test_load_sentence_transformer_auto_fallback_to_hf(monkeypatch):
